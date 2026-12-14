@@ -5,7 +5,7 @@ Apuntes animados de ML en español, hechos a partir de los cuadernos de clase (e
 ## Estructura del repo
 
 - `index.html`: portada en modo lista (una fila por tema, agrupados en «Bases» y «Modelos»). Tiene su propio CSS.
-- `<tema>.html`: una página por cuaderno, nombre en `snake_case` sin tildes (`algebra_lineal.html`). Hoy: `algebra_lineal`, `como_aprende_un_modelo`, `knn`, `arboles_decision`, `bosques_aleatorios`, `regresion_logistica`.
+- `<tema>.html`: una página por cuaderno, nombre en `snake_case` sin tildes (`algebra_lineal.html`). Hoy: `algebra_lineal`, `como_aprende_un_modelo`, `knn`, `arboles_decision`, `bosques_aleatorios`, `regresion_logistica`, `pytorch_basico`.
 - Nada más: sin build, sin dependencias, sin carpetas de assets.
 
 Al ser autocontenidas, los cambios de utilidades (`Plot`, `stepper`…) o de estilo hay que repetirlos a mano en cada página. No hay generador en el repo: edita los HTML directamente.

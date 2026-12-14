@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyTorch básico — apuntes animados</title>
+<style>
+:root{
+  --bg:#f2f2f7;--card:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--line:#d8d8dc;--grid:#e5e5ea;--axis:#aeaeb2;--soft:rgba(118,118,128,.12);
+  --hl:#ffefb0;--hlink:#6b4e00;--hl2:#d6e8ff;--hl2ink:#0040dd;--ok:#d3f5dc;--okink:#1b6e31;--bad:#ffe0de;--badink:#b0001a;
+  --accent:#007aff;--code:rgba(118,118,128,.1);--red:#d70015;--green:#248a3d;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1c1c1e;--card:#2a2a2d;--ink:#f5f5f7;--muted:#98989d;--line:#3d3d40;--grid:#3a3a3d;--axis:#636366;--soft:rgba(118,118,128,.24);
+  --hl:#4d3d00;--hlink:#ffd60a;--hl2:#0a2e5c;--hl2ink:#a8d0ff;--ok:#0f3d1c;--okink:#7ee3a0;--bad:#4d1210;--badink:#ff9a92;
+  --accent:#0a84ff;--code:rgba(118,118,128,.18);--red:#ff6961;--green:#30d158;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}
+main{max-width:900px;margin:0 auto;padding:20px 18px 96px}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.12;margin:14px 0 8px;font-weight:700;letter-spacing:-.022em}
+h2{font-size:28px;line-height:1.2;margin:72px 0 12px;font-weight:700;letter-spacing:-.018em;scroll-margin-top:16px}
+h3{font-size:20px;margin:30px 0 6px;font-weight:600;letter-spacing:-.01em}
+p{margin:8px 0}
+.sub{color:var(--muted);font-size:19px;margin:0 0 22px}
+.big{font-size:21px;line-height:1.4;letter-spacing:-.012em;padding:20px 22px;border-radius:18px;background:var(--card);margin:18px 0}
+.idea{background:var(--card);border-radius:14px;padding:12px 16px;margin:14px 0}
+.idea b{color:var(--accent)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+nav.toc a{font-size:15px;text-decoration:none;color:var(--accent);background:var(--card);padding:6px 14px;border-radius:999px;min-height:32px;display:inline-flex;align-items:center}
+nav.toc a:hover{background:var(--hl2)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--code);padding:1px 5px;border-radius:5px}
+pre{background:var(--card);padding:14px 16px;border-radius:14px;overflow:auto;font-size:14px;line-height:1.55;margin:12px 0}
+.f{font-family:var(--serif);font-size:21px;text-align:center;margin:14px 0;padding:14px 12px;background:var(--card);border-radius:14px}
+.f:has(+ .leg){margin-bottom:0;border-radius:14px 14px 0 0}
+.w{background:var(--card);border-radius:20px;padding:16px 18px;margin:18px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.w .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+svg.plot{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+svg.plot text{fill:var(--ink);font:13px var(--sans)}
+svg.plot .tick{fill:var(--muted);font-size:11px}
+svg.plot .gr{stroke:var(--grid);stroke-width:1}
+svg.plot .ax{stroke:var(--axis);stroke-width:1.2}
+svg.plot .lbl{font-weight:600;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+button,select{font:inherit;font-size:15px;font-weight:500;color:var(--accent);background:var(--soft);border:0;border-radius:999px;padding:6px 16px;min-height:34px;cursor:pointer;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(.95)}
+button:active{transform:scale(.97)}
+button.on{background:var(--accent);color:#fff}
+select{color:var(--ink)}
+input[type=range]{accent-color:var(--accent);min-height:28px}
+@media (pointer:coarse){button,select{min-height:44px}}
+.dots{font-size:13px;color:var(--muted);margin-left:4px}
+.msg{min-height:26px;font-size:15px;margin:6px 0}
+.calc{font-family:var(--mono);font-size:14.5px;line-height:1.9;background:var(--soft);border-radius:12px;padding:8px 12px;margin:8px 0;min-height:44px;overflow-x:auto;white-space:nowrap}
+.sl{display:grid;grid-template-columns:auto 1fr 64px;gap:4px 12px;align-items:center;font-size:15px;margin:8px 0}
+.sl input{width:100%}
+.sl output{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.hy{background:var(--hl);color:var(--hlink);border-radius:4px;padding:0 3px}
+.hb{background:var(--hl2);color:var(--hl2ink);border-radius:4px;padding:0 3px}
+.hg{background:var(--ok);color:var(--okink);border-radius:4px;padding:0 3px}
+.hr{background:var(--bad);color:var(--badink);border-radius:4px;padding:0 3px}
+table.comp{border-collapse:separate;border-spacing:4px;font-family:ui-monospace,Menlo,monospace;font-size:14px;margin:4px 0}
+table.comp th{font-family:var(--sans);font-weight:500;color:var(--muted);font-size:13px;text-align:right;padding:2px 8px}
+table.comp thead th{text-align:center}
+table.comp td{min-width:82px;text-align:center;padding:5px 8px;border-radius:6px;background:var(--soft);transition:background .3s,color .3s}
+table.comp td.hi{background:var(--hl);color:var(--hlink)}
+table.comp td.res{background:var(--ok);color:var(--okink)}
+.scroll{overflow-x:auto}
+.mx{display:inline-grid;gap:4px;padding:5px 8px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:7px;vertical-align:middle}
+.cell{min-width:50px;height:32px;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:14.5px;border-radius:6px;padding:0 6px;transition:background .3s,color .3s,transform .3s}
+.cell.row{background:var(--soft)}
+.cell.hi{background:var(--hl);color:var(--hlink);transform:scale(1.08)}
+.cell.hi2{background:var(--hl2);color:var(--hl2ink);transform:scale(1.08)}
+.cell.done{background:var(--ok);color:var(--okink)}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0}
+.eq .op{font-size:20px}
+.eq .nm{font-size:13px;color:var(--muted);text-align:center;margin-top:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.list{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
+.list div{padding:4px 8px;border-radius:6px;display:flex;align-items:center;gap:8px}
+.list div.cur{background:var(--soft);font-weight:600}
+.sw{width:11px;height:11px;border-radius:50%;flex:none}
+.tp{position:relative;margin:10px 0}
+.tp .c{position:absolute;width:74px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-family:ui-monospace,monospace;font-size:14px;transition:left .9s cubic-bezier(.6,0,.3,1),top .9s cubic-bezier(.6,0,.3,1)}
+.tp .h{position:absolute;font-size:12px;white-space:nowrap;color:var(--muted);display:flex;align-items:center;transition:left .9s,top .9s,opacity .4s}
+table.heat{border-collapse:separate;border-spacing:3px;font-family:ui-monospace,monospace;font-size:13.5px}
+table.heat td{width:86px;height:46px;text-align:center;border-radius:6px;cursor:pointer;transition:outline .2s}
+table.heat td.sel{outline:3px solid #f59e0b}
+table.heat th{font-family:var(--sans);font-weight:500;font-size:12px;color:var(--muted);padding:2px 6px}
+table.sum{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0;background:var(--card);border-radius:14px;overflow:hidden}
+table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+table.sum th{color:var(--muted);font-weight:500;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.err{color:var(--red);font-weight:600}
+.good{color:var(--green);font-weight:600}
+.f sub,.f sup{font-size:.65em}
+.f .sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 3px}
+.f .sum b{font-size:1.6em;font-weight:400}
+.f .sum small{font-size:.6em}
+.leg{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:0 0 16px;padding:12px 16px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 14px 14px}
+.leg dt{font-family:var(--serif);text-align:right;white-space:nowrap}
+.leg dd{margin:0;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;margin-top:64px}
+.back{margin-top:4px;display:inline-flex;align-items:center;gap:6px;font-size:17px;text-decoration:none;color:var(--accent);min-height:44px}
+.back:hover{text-decoration:underline}
+/* ===== Minimalismo ===== */
+:root{
+  --sans:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:"SF Mono","Cascadia Code",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);--t:.3s;--ring:rgba(128,128,128,.16)}
+body{font-family:var(--sans);text-rendering:optimizeLegibility}
+main>p,.idea,.big,.sub,.leg dd,table.sum td{font-family:var(--sans)}
+main>p,.idea{font-size:17px;line-height:1.6}
+.sub{font-size:19px}
+h1{font-weight:650;letter-spacing:-.03em}
+h2{font-weight:650;margin-top:88px;padding-top:0;border:0}
+h3{font-weight:600}
+.big{background:none;border:0;box-shadow:none;border-left:2px solid var(--accent);border-radius:0;padding:4px 0 4px 20px;font-size:22px;margin:28px 0}
+.idea{background:none;border:0;box-shadow:none;border-left:2px solid var(--line);border-radius:0;padding:2px 0 2px 16px}
+.idea b{color:var(--ink)}
+.w{background:var(--card);border:0;box-shadow:none;border-radius:16px}
+.f,pre,table.sum,.leg{box-shadow:none;background:var(--card)}
+.f{background:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
+.f:has(+ .leg){border-bottom:0;margin-bottom:0}
+.leg{background:none;border-top:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px}
+code,pre,.calc,table.comp,.cell,.list,table.heat,.tp .c,.sl output,.mono{font-family:var(--mono)}
+.calc{border:0}
+nav.toc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:8px 18px;gap:2px;background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--line)}
+nav.toc a{background:none;box-shadow:none;color:var(--muted);padding:4px 10px;transition:color var(--t) var(--ease),background var(--t) var(--ease)}
+nav.toc a:hover{background:var(--soft);color:var(--ink)}
+h2{scroll-margin-top:64px}
+button,select{font-weight:500;transition:background var(--t) var(--ease),color var(--t) var(--ease),transform .2s var(--ease)}
+button:hover{filter:none;background:var(--line)}
+button.on:hover{background:var(--accent);filter:brightness(1.08)}
+button.on{box-shadow:none}
+.cell,table.comp td,table.heat td,.tp .c{transition-duration:.45s;transition-timing-function:var(--ease)}
+.cell.hi,.cell.hi2{transform:scale(1.04)}
+.tp .c{transition:left .8s var(--ease),top .8s var(--ease),background .4s,color .4s}
+.tp .h{transition:left .8s var(--ease),top .8s var(--ease),opacity .4s var(--ease)}
+.msg{transition:opacity .25s var(--ease)}
+table.sum tbody tr:hover{background:none}
+table.sum{border-radius:0;background:none;border-top:1px solid var(--line)}
+table.sum th,table.sum td{padding:12px 10px}
+footer{border-top:0;padding-top:0}
+@media (max-width:560px){main{padding-left:16px;padding-right:16px}h2{font-size:24px;margin-top:64px}.big{font-size:19px;padding-left:16px}nav.toc{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}}
+@media (prefers-reduced-motion:reduce){.tp .c,.tp .h{transition:none!important}}
+</style>
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.chip{display:inline-block;font-family:var(--mono);font-size:13px;padding:2px 9px;border-radius:999px;background:var(--soft);margin:2px}
+.chip.on{background:var(--ok);color:var(--okink)}.chip.off{opacity:.45}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:14px;margin:8px 0}
+.bars i{display:block;height:16px;border-radius:5px;background:var(--accent);transition:width .5s var(--ease)}
+.bars span.n{font-family:var(--mono);font-size:13px;text-align:right}
+.bars label{white-space:nowrap}
+nav.toc a{white-space:nowrap}
+svg.plot rect.cellbg{shape-rendering:crispEdges}
+.tree{display:flex;flex-direction:column;align-items:center}.tkids{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.tn{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;text-align:center;background:var(--soft);font-family:var(--mono);white-space:nowrap}
+.tn b{font-family:var(--sans)}
+</style>
+<style id="pro">
+/* ===== Diseño sobrio ===== */
+:root{
+  --bg:#fafafa;--card:#ffffff;--ink:#18181b;--muted:#71717a;--line:#e4e4e7;--grid:#ececef;--axis:#a1a1aa;--soft:#f4f4f5;
+  --hl:#fef3c7;--hlink:#92400e;--hl2:#dbeafe;--hl2ink:#1e40af;--ok:#dcfce7;--okink:#166534;--bad:#fee2e2;--badink:#991b1b;
+  --accent:#2563eb;--code:#f4f4f5;--red:#dc2626;--green:#16a34a;
+  --sans:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --serif:"Iowan Old Style",Charter,Georgia,serif;--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f0f11;--card:#18181b;--ink:#f4f4f5;--muted:#a1a1aa;--line:#2e2e33;--grid:#27272a;--axis:#52525b;--soft:#232327;
+  --hl:#3b2f0a;--hlink:#fcd34d;--hl2:#172554;--hl2ink:#93c5fd;--ok:#052e16;--okink:#86efac;--bad:#450a0a;--badink:#fca5a5;
+  --accent:#60a5fa;--code:#232327;--red:#f87171;--green:#4ade80;
+}}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);letter-spacing:0}
+main{max-width:800px;padding:28px 20px 96px}
+.back{font-size:14px;color:var(--muted);min-height:36px}.back:hover{color:var(--ink);text-decoration:none}
+h1{font-size:clamp(28px,4.4vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:12px 0 10px}
+.sub{font-size:17px;color:var(--muted);margin:0 0 24px;max-width:640px}
+h2{font-size:22px;font-weight:650;letter-spacing:-.01em;margin:72px 0 14px;padding-top:28px;border-top:1px solid var(--line);scroll-margin-top:64px}
+h2#s1,h2:first-of-type{margin-top:48px}
+h3{font-size:17px;font-weight:650;margin:32px 0 6px;letter-spacing:0}
+h4{font-size:15px;font-weight:650;margin:22px 0 4px}
+.big{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:16px 20px;font-size:17.5px;line-height:1.5;margin:22px 0}
+.idea{background:none;border:0;border-left:2px solid var(--line);border-radius:0;padding:2px 0 2px 16px;margin:16px 0;font-size:16px}
+.idea b:first-child{color:var(--ink);font-weight:650}
+nav.toc{position:sticky;top:0;z-index:5;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0;margin:18px -20px 8px;padding:0 20px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav.toc a{font-size:14px;color:var(--muted);background:none;border-radius:0;padding:12px 12px;min-height:0;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;text-decoration:none}
+nav.toc a:hover{background:none;color:var(--ink);border-bottom-color:var(--line)}
+code,.mono{font-family:var(--mono);font-size:.875em}
+code{background:var(--code);border-radius:4px;padding:1px 5px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:13.5px;line-height:1.6}
+.f{background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:20px;padding:14px 12px;margin:16px 0}
+.f:has(+ .leg){border-bottom:0;border-radius:8px 8px 0 0;margin-bottom:0}
+.leg{background:var(--card);border:1px solid var(--line);border-top:1px dashed var(--line);border-radius:0 0 8px 8px;padding:12px 16px;margin:0 0 18px;font-size:14.5px}
+.leg dd{color:var(--muted)}
+.w{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0;box-shadow:none}
+.w .hint{font-size:13px;color:var(--muted)}
+.msg{font-size:15px}
+.calc{background:var(--soft);border:0;border-radius:6px;font-size:13.5px;padding:8px 12px}
+.bar{gap:6px}
+button,select{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 12px;min-height:32px;box-shadow:none}
+button:hover,select:hover{background:var(--soft);filter:none}
+button:active{transform:none;background:var(--line)}
+button.on,button.on:hover{background:var(--ink);color:var(--bg);border-color:var(--ink);filter:none}
+button:disabled{opacity:.5}
+@media (pointer:coarse){button,select{min-height:42px}}
+.dots{font-size:13px}
+table.sum{background:var(--card);border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden;font-size:14.5px;margin:14px 0}
+table.sum th{background:var(--soft);color:var(--muted);font-weight:600;font-size:12.5px;text-transform:none}
+table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:10px 12px}
+table.sum tr:last-child td{border-bottom:0}
+.hy,.hb,.hg,.hr{border-radius:4px;padding:0 4px}
+.chip{background:var(--soft)}
+.tn{background:var(--card)}
+footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px;margin-top:64px}
+svg.plot .lbl{font-weight:600}
+/* portada */
+.kicker{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:0}
+.sub{margin-bottom:36px}
+a.card{display:grid;grid-template-columns:104px 1fr;gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 12px;box-shadow:none;transition:border-color .15s,background .15s;color:var(--ink)}
+a.card:hover{background:var(--card);border-color:var(--accent);opacity:1;transform:none;box-shadow:none}
+a.card:hover .go{transform:none;text-decoration:underline}
+.thumb{width:104px;height:104px;border-radius:8px;background:var(--soft);box-shadow:none}
+.card h3{font-size:18px;font-weight:650;margin:2px 0 4px}
+.card p{font-size:15px;color:var(--muted);margin:0 0 10px}
+.num{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.tags span{font-size:12px;background:var(--soft);color:var(--muted);padding:2px 9px;border-radius:6px}
+.go{font-size:14px;margin-top:10px}
+@media (max-width:560px){main{padding-left:16px;padding-right:16px}h2{font-size:20px;margin-top:56px}nav.toc{margin-left:-16px;margin-right:-16px;padding:0 16px}a.card{grid-template-columns:1fr}.thumb{width:100%;height:96px}.big{font-size:16.5px}}
+/* ===== Refinado ===== */
+h2{margin:60px 0 12px;padding-top:24px}
+nav.toc{margin-top:14px;margin-bottom:0}
+nav.toc a:first-child{padding-left:0}
+nav.toc + p,nav.toc + h2{margin-top:28px}
+nav.toc + h2{border-top:0;padding-top:0}
+.idea b:first-child{font-size:.78em;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:700;margin-right:4px}
+.big{font-size:17px;padding:14px 18px}
+.big b{font-weight:650}
+h3{margin-top:36px}
+.w{padding:18px 20px}
+.w .legend{margin-top:10px}
+.leg dt{color:var(--ink)}
+li{margin:3px 0}
+ul{padding-left:22px}
+a{text-underline-offset:3px}
+::selection{background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.thumb{background:var(--soft)}
+/* ===== Bloques opcionales ===== */
+details.opt{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 16px;margin:14px 0}
+details.opt>summary{cursor:pointer;padding:10px 0;font-size:14.5px;font-weight:600;color:var(--muted);list-style:none}
+details.opt>summary::before{content:"+";display:inline-block;width:1.2em;color:var(--accent);font-weight:700}
+details.opt[open]>summary::before{content:"−"}
+details.opt[open]>summary{color:var(--ink);border-bottom:1px solid var(--line);margin-bottom:12px}
+details.opt>summary::-webkit-details-marker{display:none}
+details.opt .f{margin-top:0}
+</style>
+<style>
+.dim{display:inline-flex;flex-direction:column;align-items:center;margin:2px 4px;font-family:var(--mono);font-size:16px;padding:4px 10px;border-radius:8px;background:var(--soft);transition:background .4s}
+.dim small{font-family:var(--sans);font-size:11.5px;color:var(--muted)}
+.dim.new{background:var(--hl);color:var(--hlink)}
+.g6{display:inline-grid;gap:3px}
+.g6 div{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-family:var(--mono);font-size:13px;background:var(--soft);transition:background .35s,outline .35s}
+.g6 div.on1{background:#94a3b8;color:#fff}
+.g6 div.hi{outline:3px solid #f59e0b;outline-offset:-2px}
+.g6 div.pos{background:var(--ok);color:var(--okink)}
+.g6 div.neg{background:var(--bad);color:var(--badink)}
+.g6 div.zero{background:var(--soft)}
+.flow{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:8px 0}
+.flow .nm{font-size:12.5px;color:var(--muted);text-align:center;margin-top:4px}
+.codel{font-family:var(--mono);font-size:13.5px;line-height:1.5;overflow-x:auto;min-width:0}
+.codel div{padding:3px 10px;border-radius:6px;white-space:pre;transition:background .3s}
+.codel div.cur{background:var(--hl);color:var(--hlink)}
+table.st{border-collapse:separate;border-spacing:4px;font-family:var(--mono);font-size:14px}
+table.st th{font-family:var(--sans);font-weight:500;color:var(--muted);font-size:12.5px;text-align:right;padding:2px 8px}
+table.st td{min-width:70px;text-align:center;padding:5px 8px;border-radius:6px;background:var(--soft);transition:background .3s}
+table.st td.hi{background:var(--hl);color:var(--hlink)}
+.box{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px;vertical-align:top;min-width:150px;transition:opacity .4s,border-color .4s;background:var(--card)}
+.box b{display:block;font-size:14px;margin-bottom:4px}
+.box.off{opacity:.25}
+.box.hi{border-color:var(--accent)}
+svg.plot{overflow:hidden}
+.prob{display:block;height:8px;border-radius:4px;background:var(--accent);margin-top:3px;transition:width .5s var(--ease)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← Volver a los apuntes</a>
+
+<h1>PyTorch básico</h1>
+<p class="sub">Apuntes directos y animados del cuaderno <i>DL_02 · PyTorch básico</i>. Todos los gráficos se mueven: desliza, arrastra o dale a <b>Reproducir</b>.</p>
+
+<div class="big">La frase que tienes que entender al final: <b>una red neuronal es un montón de números (pesos) que transforman tensores; entrenarla es repetir cinco líneas: borra los gradientes, predice, mide el error, calcula hacia dónde bajarlo y da un paso.</b> PyTorch hace las derivadas por ti.</div>
+
+<div class="idea"><b>Antes de empezar:</b> <b>tensor</b> = una caja de números con forma: una lista (1 dimensión), una tabla (2), un montón de tablas (3)… Una foto en color es un tensor de 3 dimensiones. <b>Red neuronal</b> = una cadena de <b>capas</b>; cada capa recibe números, hace cuentas con sus <b>pesos</b> y pasa el resultado a la siguiente. <b>Parámetros</b> = los pesos y sesgos que la red aprende. <b>Pérdida</b> (<i>loss</i>) = un número que dice cuánto se equivoca; entrenar es hacerlo pequeño. <b>Gradiente</b> = la flecha que dice hacia dónde sube la pérdida; se camina al revés. <b>Lote</b> (<i>batch</i>) = un grupo de ejemplos que se procesan a la vez. <b>Época</b> = una pasada completa por todos los datos. <b>GPU</b> = la tarjeta gráfica, que hace muchas cuentas en paralelo. Los <b>bloques grises</b> con código son el mismo cálculo en PyTorch: puedes ignorarlos, el dibujo y la cuenta bastan.</div>
+
+<nav class="toc">
+<a href="#s1">1 · Tensores</a><a href="#s2">2 · Autograd</a><a href="#s3">3 · Construir una red</a><a href="#s4">4 · Capas</a><a href="#s5">5 · Pérdidas</a><a href="#s6">6 · Optimizadores</a><a href="#s7">7 · Regularización</a><a href="#s8">8 · Datos</a><a href="#s9">9 · Entrenar</a><a href="#s10">10 · Guardar</a><a href="#res">Resumen</a>
+</nav>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1">1 · Tensores: cajas de números con forma</h2>
+<div class="idea"><b>Idea:</b> todo en PyTorch es un tensor: las fotos que entran, los pesos de la red, lo que sale y los gradientes. Lo único que tienes que vigilar es su <b>forma</b> (<code>.shape</code>): cuántos números hay en cada dirección. Casi todos los errores de principiante son formas que no encajan.</div>
+<p>La regla de oro: <b>la primera dimensión es siempre el lote</b>. Una tabla de 64 filas y 128 columnas es <code>(64, 128)</code>; 32 fotos en color de 224×224 son <code>(32, 3, 224, 224)</code>: lote, canales (rojo, verde, azul), alto y ancho.</p>
+<div class="scroll"><table class="sum">
+<tr><th>Tipo de dato</th><th>Forma</th><th>Ejemplo</th></tr>
+<tr><td>Tabla</td><td><code>(lote, columnas)</code></td><td><code>(64, 128)</code></td></tr>
+<tr><td>Imágenes</td><td><code>(lote, canales, alto, ancho)</code></td><td><code>(32, 3, 224, 224)</code></td></tr>
+<tr><td>Secuencias (texto, audio)</td><td><code>(lote, longitud, columnas)</code></td><td><code>(16, 100, 512)</code></td></tr>
+<tr><td>Vídeo</td><td><code>(lote, fotogramas, canales, alto, ancho)</code></td><td><code>(8, 30, 3, 224, 224)</code></td></tr>
+</table></div>
+<p>Las cuatro operaciones de forma que más vas a usar. Ninguna cambia los números: solo cómo se agrupan. <b>Dale a Reproducir.</b></p>
+<div class="w" id="w1"></div>
+<pre>images = torch.randn(32, 3, 64, 64)       # 32 fotos al azar
+images.flatten(start_dim=1).shape         # → (32, 12288)   aplasta cada foto en una fila
+flat.view(32, 3, 64, 64).shape            # → (32, 3, 64, 64) la vuelve a doblar
+images.permute(0, 2, 3, 1).shape          # → (32, 64, 64, 3) canales al final
+torch.randn(3, 64, 64).unsqueeze(0).shape # → (1, 3, 64, 64)  añade el lote</pre>
+<p>Cada tensor lleva además unas etiquetas: <code>.dtype</code> (tipo de número, casi siempre <code>float32</code>), <code>.device</code> (dónde vive: <code>cpu</code> o <code>cuda</code>, la GPU) y <code>.requires_grad</code> (si PyTorch tiene que apuntar sus cuentas para calcular gradientes; lo ves en la sección 2).</p>
+<div class="idea"><b>Trampa típica:</b> sumar un tensor que está en la CPU con otro que está en la GPU da error. Todo lo que participa en una cuenta tiene que estar en el mismo sitio: <code>t.to(DEVICE)</code>. En el cuaderno no había GPU, así que todo salió <code>cpu</code>.</div>
+<pre>torch.randn(256, 128)   # pesos al azar: media -0.0011, desviación 1.0062 (cuaderno)
+torch.zeros(256)        # sesgos a cero
+t.to(DEVICE)            # mover a la GPU si hay</pre>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2">2 · Autograd: el motor que calcula las derivadas</h2>
+<div class="idea"><b>Idea:</b> para aprender, la red necesita saber <b>hacia dónde mover cada peso</b> para que el error baje. Eso es el <b>gradiente</b>. Calcularlo a mano con millones de pesos es imposible; PyTorch lo hace solo. Mientras haces las cuentas hacia delante (<b>forward</b>), apunta cada operación en un «grafo»; luego <code>loss.backward()</code> recorre ese apunte <b>hacia atrás</b> y rellena <code>.grad</code> en cada peso.</div>
+<p>El ejemplo del cuaderno: cuatro puntos que siguen <i>y</i> = 2<i>x</i> y una recta <i>y</i> = <i>w</i>·<i>x</i> + <i>b</i> que empieza mal (<i>w</i> = 1, <i>b</i> = 0).</p>
+<div class="f">pérdida = media( (w·x + b − y)<sup>2</sup> ) &nbsp;&nbsp;&nbsp; w ← w − lr · ∂pérdida/∂w</div>
+<dl class="leg">
+<dt>x, y</dt><dd>los datos: x = [1, 2, 3, 4], y = [2, 4, 6, 8]</dd>
+<dt>w, b</dt><dd>los dos parámetros: la pendiente (peso) y la altura (sesgo) de la recta</dd>
+<dt>pérdida</dt><dd>el error cuadrático medio (MSE): la media de los errores al cuadrado</dd>
+<dt>∂pérdida/∂w</dt><dd>el gradiente de w (<code>w.grad</code>): cuánto sube la pérdida si subes un poquito w. Si es negativo, subir w la baja</dd>
+<dt>lr</dt><dd><i>learning rate</i>, el tamaño del paso: 0.1 en el cuaderno</dd>
+</dl>
+<p>Un paso completo: forward, pérdida, backward y actualización. <b>Dale a Siguiente.</b></p>
+<div class="w" id="w2a"></div>
+<pre>X = torch.tensor([[1.], [2.], [3.], [4.]]); y = 2 * X
+w = torch.tensor([[1.]], requires_grad=True)   # "apunta las cuentas de w"
+b = torch.tensor([[0.]], requires_grad=True)
+loss = ((X @ w + b - y) ** 2).mean()   # → 7.5
+loss.backward()                        # rellena w.grad y b.grad
+w.grad, b.grad                         # → -15.0, -5.0</pre>
+<p>Ahora repítelo 100 veces. <b>Mueve la época</b> (o dale a Reproducir) y mira cómo la recta se pega a los puntos y la pérdida se hunde (la escala de la derecha es logarítmica: cada raya es 10 veces menos).</p>
+<div class="w" id="w2b"></div>
+<pre>for epoch in range(100):
+    loss = ((X @ w + b - y) ** 2).mean()   # forward
+    loss.backward()                        # gradientes
+    with torch.no_grad():                  # actualizar sin apuntar
+        w -= lr * w.grad;  b -= lr * b.grad
+    w.grad.zero_();  b.grad.zero_()        # ¡borrar para la siguiente vuelta!
+# → w = 1.9950, b = 0.0146   (lo ideal: 2 y 0)</pre>
+<div class="idea"><b>Para qué sirve <code>no_grad</code>:</b> dentro de <code>with torch.no_grad():</code> PyTorch deja de apuntar cuentas. Se usa al actualizar los pesos (esa resta no es parte del modelo) y al evaluar (no vas a hacer backward, así que apuntar es gastar memoria). <code>x.detach()</code> hace lo mismo con un solo tensor: una copia «sin historial».</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3">3 · Construir una red</h2>
+<div class="idea"><b>Idea:</b> la pieza básica es <code>nn.Linear</code>: cada salida es una suma ponderada de <b>todas</b> las entradas más un sesgo. Es la recta de la sección 2, pero con muchas entradas y muchas salidas a la vez. Una red es apilar varias, con una <b>activación</b> en medio (una función que dobla la recta; sin ella, apilar rectas sigue dando una recta).</div>
+<div class="f">salida = x · W<sup>T</sup> + b &nbsp;&nbsp;&nbsp; parámetros = entradas · salidas + salidas</div>
+<dl class="leg">
+<dt>x</dt><dd>la entrada: un lote de filas con <i>entradas</i> columnas</dd>
+<dt>W</dt><dd>la matriz de pesos: un peso por cada pareja entrada–salida (cada línea del dibujo)</dd>
+<dt>b</dt><dd>un sesgo por salida</dd>
+</dl>
+<p><b>Mueve los deslizadores</b>: cada línea es un peso que la red tiene que aprender.</p>
+<div class="w" id="w3a"></div>
+<pre>linear = nn.Linear(in_features=512, out_features=256)
+linear.weight.shape   # → (256, 512)   (salidas, entradas)
+512*256 + 256         # → 131328 parámetros</pre>
+<p>PyTorch da dos maneras de montar una red: <code>nn.Sequential</code> (una lista de capas, una detrás de otra) y una <b>clase</b> que hereda de <code>nn.Module</code> (para cuando quieres control: bifurcaciones, atajos…). En la clase defines las capas en <code>__init__</code> y el camino de los datos en <code>forward</code>.</p>
+<p>Las tres redes del cuaderno, capa a capa. <b>Elige una y dale a Reproducir</b> para contar sus parámetros. Las capas <code>ReLU</code> y <code>Dropout</code> no tienen ninguno; <code>BatchNorm</code> tiene dos por neurona (sección 7).</p>
+<div class="w" id="w3b"></div>
+<pre>mlp_sequential = nn.Sequential(
+    nn.Linear(784, 512), nn.ReLU(), nn.Dropout(0.2),
+    nn.Linear(512, 256), nn.ReLU(), nn.Dropout(0.2),
+    nn.Linear(256, 10))
+sum(p.numel() for p in model.parameters())   # MLP → 569,226 · ResNet → 734,474</pre>
+<div class="idea"><b>Atajo residual (ResNet):</b> un bloque calcula <code>F(x)</code> y devuelve <code>F(x) + x</code>. Si el bloque no tiene nada útil que aportar, basta con que <code>F(x)</code> sea casi cero y la información pasa intacta. Así se pueden apilar decenas de bloques sin que la red se «atasque».</div>
+<pre>class MiRed(nn.Module):
+    def __init__(self):
+        super().__init__()                 # ¡obligatorio!
+        self.capa1 = nn.Linear(784, 128)
+        self.capa2 = nn.Linear(128, 10)
+    def forward(self, x):
+        return self.capa2(F.relu(self.capa1(x)))</pre>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4">4 · Capas para cada tipo de dato</h2>
+<div class="scroll"><table class="sum">
+<tr><th>Tipo</th><th>Capa</th><th>Para qué</th></tr>
+<tr><td>Densa</td><td><code>nn.Linear</code></td><td>Tablas, el clasificador final</td></tr>
+<tr><td>Convolucional</td><td><code>nn.Conv2d</code></td><td>Imágenes</td></tr>
+<tr><td>Recurrente</td><td><code>nn.LSTM</code>, <code>nn.GRU</code></td><td>Secuencias: texto, series temporales</td></tr>
+<tr><td>Atención</td><td><code>nn.MultiheadAttention</code></td><td>Transformers (ChatGPT y compañía)</td></tr>
+</table></div>
+
+<h3>4.1 · Convolución: una lupa que recorre la imagen</h3>
+<div class="idea"><b>Idea:</b> en vez de un peso para cada píxel, una <b>plantilla</b> pequeña (el <b>filtro</b> o <i>kernel</i>, aquí 3×3) que se desliza por la imagen. En cada posición multiplica casilla a casilla y suma. Si la zona se parece a la plantilla, sale un número grande. El mismo filtro sirve en toda la imagen, así que tiene muy pocos pesos.</div>
+<p>Una imagen inventada de 6×6 con una franja vertical (1 = gris) y un filtro que detecta <b>bordes verticales</b>: resta la columna izquierda y suma la derecha. <b>Dale a Reproducir</b>: verde donde la franja empieza, rojo donde acaba.</p>
+<div class="w" id="w4a"></div>
+<p>¿De qué tamaño sale? Depende de cuatro números. El <b>padding</b> añade un marco de ceros alrededor para que el filtro pueda centrarse en los bordes; el <b>stride</b> es el salto entre posiciones.</p>
+<div class="f">H<sub>sal</sub> = ⌊ (H<sub>ent</sub> + 2·p − k) / s ⌋ + 1</div>
+<dl class="leg">
+<dt>H<sub>ent</sub></dt><dd>tamaño de entrada (alto o ancho)</dd>
+<dt>k</dt><dd>tamaño del filtro (<code>kernel_size</code>)</dd>
+<dt>p</dt><dd>casillas de relleno a cada lado (<code>padding</code>)</dd>
+<dt>s</dt><dd>salto entre posiciones (<code>stride</code>)</dd>
+<dt>⌊ ⌋</dt><dd>redondear hacia abajo</dd>
+</dl>
+<p><b>Mueve los deslizadores</b> o prueba los botones. Cada casilla de abajo está unida a la ventana de arriba que la produce.</p>
+<div class="w" id="w4b"></div>
+<pre>conv = nn.Conv2d(in_channels=3, out_channels=64, kernel_size=3, stride=1, padding=1)
+conv.weight.shape          # → (64, 3, 3, 3): 64 filtros de 3 canales × 3 × 3
+64*3*3*3 + 64              # → 1792 parámetros
+conv(torch.randn(32, 3, 224, 224)).shape   # → (32, 64, 224, 224): (224+2-3)/1+1 = 224</pre>
+
+<h3>4.2 · Pooling: resumir cada trozo</h3>
+<div class="idea"><b>Idea:</b> parte la imagen en cuadrados de 2×2 y quédate con un solo número de cada uno: el <b>máximo</b> (<code>MaxPool2d</code>) o la <b>media</b> (<code>AvgPool2d</code>). La imagen queda a la mitad de alto y de ancho, con lo más importante.</div>
+<div class="w" id="w4c"></div>
+<pre>nn.MaxPool2d(2, 2)(torch.randn(32, 64, 56, 56)).shape   # → (32, 64, 28, 28)
+nn.AdaptiveAvgPool2d(1)(x).shape                       # → (32, 64, 1, 1): una media por canal</pre>
+<p>Una CNN (red convolucional) alterna las dos: convoluciones que buscan patrones y poolings que encogen. La del cuaderno lleva una foto de 3×32×32 a 32×16×16, luego a 64×8×8, una media por canal (64 números) y una <code>Linear(64, 10)</code> que da una puntuación por clase: <b>66,602 parámetros</b>.</p>
+<p>Para secuencias, <code>nn.LSTM</code> lee paso a paso con memoria: entrada <code>(32, 100, 128)</code> → salida <code>(32, 100, 512)</code> (256 por cada sentido de lectura). <code>nn.MultiheadAttention</code> deja que cada palabra mire a todas las demás: los pesos de atención son <code>(32, 100, 100)</code>, una tabla de 100×100 por frase.</p>
+
+<h3>4.3 · Activaciones: las que doblan</h3>
+<div class="idea"><b>Idea:</b> la activación se aplica a cada número por separado, después de una capa. <b>ReLU</b> es la más sencilla: si es negativo, 0; si no, se queda igual. Es la opción por defecto. <b>Sigmoid</b> aplasta entre 0 y 1 (probabilidad de sí/no), <b>Tanh</b> entre −1 y 1, y <b>GELU</b>/<b>SiLU</b> son ReLU suavizadas que usan los modelos modernos.</div>
+<p><b>Elige una y mueve x.</b></p>
+<div class="w" id="w4d"></div>
+<pre>F.relu(x); F.leaky_relu(x, 0.1); F.gelu(x); torch.sigmoid(x); torch.tanh(x); F.silu(x)</pre>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5">5 · Funciones de pérdida: la nota del examen</h2>
+<div class="idea"><b>Idea:</b> la pérdida convierte «cuánto se equivoca» en un solo número. El optimizador solo ve ese número, así que la elección importa: decide qué errores duelen más.</div>
+<h3>5.1 · Para predecir números (regresión)</h3>
+<div class="f">MSE = media( e<sup>2</sup> ) &nbsp;&nbsp; L1 = media( |e| ) &nbsp;&nbsp; Huber = media( ½e<sup>2</sup> si |e| &lt; 1, si no |e| − ½ )</div>
+<dl class="leg">
+<dt>e</dt><dd>el error de cada ejemplo: predicción − valor real</dd>
+<dt>|e|</dt><dd>el error sin signo</dd>
+<dt>MSE</dt><dd>castiga muchísimo los errores grandes (un error de 4 cuenta 16)</dd>
+<dt>L1</dt><dd>castiga todos los errores por igual; un dato raro (<b>outlier</b>, valor atípico) le afecta menos</dd>
+<dt>Huber</dt><dd>MSE para errores pequeños, L1 para los grandes: lo mejor de los dos</dd>
+</dl>
+<p>Los cuatro ejemplos del cuaderno. <b>Mueve la primera predicción</b> lejos de su valor real y mira cuál de las tres pérdidas se dispara.</p>
+<div class="w" id="w5a"></div>
+<pre>pred = torch.tensor([2.5, 0.0, 2.1, 1.5]); target = torch.tensor([3.0, -0.5, 2.0, 1.0])
+nn.MSELoss()(pred, target)    # → 0.1900
+nn.L1Loss()(pred, target)     # → 0.4000
+nn.HuberLoss(delta=1.0)(pred, target)   # → 0.0950</pre>
+
+<h3>5.2 · Para elegir una clase (clasificación)</h3>
+<div class="idea"><b>Idea:</b> la red da una <b>puntuación</b> por clase (se llaman <b>logits</b>: números cualesquiera, incluso negativos). La <b>softmax</b> los convierte en probabilidades que suman 1, como repartir un pastel según las puntuaciones. La <b>entropía cruzada</b> mira solo la probabilidad que se dio a la clase correcta y cobra −ln(p): casi 0 si p ≈ 1, enorme si p ≈ 0.</div>
+<div class="f">p<sub>c</sub> = e<sup>z<sub>c</sub></sup> / <span class="sum"><b>Σ</b><small>j</small></span> e<sup>z<sub>j</sub></sup> &nbsp;&nbsp;&nbsp; CE = media( −ln p<sub>correcta</sub> )</div>
+<dl class="leg">
+<dt>z<sub>c</sub></dt><dd>el logit (puntuación) de la clase c</dd>
+<dt>e<sup>z</sup></dt><dd>«e elevado a z»: convierte cualquier número en positivo, y los grandes en mucho más grandes</dd>
+<dt>Σ<sub>j</sub></dt><dd>suma sobre todas las clases</dd>
+<dt>p<sub>c</sub></dt><dd>la probabilidad de la clase c</dd>
+<dt>ln</dt><dd>logaritmo natural: −ln(1) = 0, −ln(0.5) = 0.69, −ln(0.01) = 4.6</dd>
+</dl>
+<p>Los tres ejemplos del cuaderno (cada uno con su clase correcta en la diagonal). <b>Dale a Siguiente.</b></p>
+<div class="w" id="w5b"></div>
+<pre>logits = torch.tensor([[2.0, 1.0, 0.1], [0.5, 2.5, 0.3], [0.1, 0.2, 2.0]])
+targets = torch.tensor([0, 1, 2])
+nn.CrossEntropyLoss()(logits, targets)                                    # → 0.3036
+nn.CrossEntropyLoss(weight=torch.tensor([0.1, 1.0, 0.5]))(logits, targets) # → 0.2491
+nn.BCEWithLogitsLoss()(torch.tensor([0.8, -0.5, 1.2, -1.0]), torch.tensor([1., 0., 1., 0.]))  # → 0.3554</pre>
+<div class="idea"><b>Trampa típica:</b> <code>CrossEntropyLoss</code> ya hace la softmax por dentro. Si tú también la aplicas antes, la haces dos veces y la red aprende mal sin dar ningún error. Lo mismo con <code>BCEWithLogitsLoss</code> (sí/no), que lleva la sigmoide dentro. Pásales los logits tal cual.</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6">6 · Optimizadores: cómo bajar la montaña</h2>
+<div class="idea"><b>Idea:</b> el gradiente dice hacia dónde baja la pérdida; el <b>optimizador</b> decide cuánto caminar. <b>SGD</b> da un paso proporcional a la pendiente. <b>Momentum</b> añade inercia, como una bola que rueda: no frena en cada bache. <b>Adam</b> ajusta el paso de cada peso por separado: avanza a la misma velocidad en las direcciones empinadas y en las planas.</div>
+<p>Una pérdida inventada con forma de valle alargado: muy empinado de arriba abajo, casi plano de izquierda a derecha (es lo típico en redes reales). Las tres salen del mismo punto. <b>Dale a Reproducir.</b></p>
+<div class="w" id="w6a"></div>
+<details class="opt"><summary>Opcional: las fórmulas de cada paso</summary>
+<div class="f">SGD: w ← w − lr·g &nbsp;&nbsp; Momentum: v ← β·v + g, w ← w − lr·v</div>
+<dl class="leg"><dt>g</dt><dd>el gradiente en el punto actual</dd><dt>v</dt><dd>la «velocidad»: una media de los gradientes recientes</dd><dt>β</dt><dd>cuánta inercia se guarda (0.9 = el 90 %)</dd></dl>
+<p>Adam guarda dos medias por peso: la de <i>g</i> (dirección) y la de <i>g</i><sup>2</sup> (tamaño típico), y divide la primera por la raíz de la segunda. Así cada peso avanza unos <i>lr</i> por paso, sea su pendiente grande o pequeña.</p>
+</details>
+<pre>optim.SGD(model.parameters(), lr=0.01, momentum=0.9)
+optim.Adam(model.parameters(), lr=0.001)              # buen punto de partida
+optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)   # el estándar actual</pre>
+<h3>6.1 · Cambiar el paso por el camino</h3>
+<div class="idea"><b>Idea:</b> al principio conviene dar pasos grandes (estás lejos) y al final pequeños (para no pasarte del fondo). Un <b>scheduler</b> cambia el <i>lr</i> época a época.</div>
+<p>Las tres curvas del cuaderno, 100 épocas empezando en lr = 0.01. <b>Elige una y mueve la época.</b></p>
+<div class="w" id="w6b"></div>
+<pre>optim.lr_scheduler.StepLR(opt, step_size=20, gamma=0.5)     # escalones: ×0.5 cada 20
+optim.lr_scheduler.CosineAnnealingLR(opt, T_max=100)        # baja suave hasta 0
+optim.lr_scheduler.OneCycleLR(opt, max_lr=0.01, total_steps=100)  # sube 30 %, luego baja
+scheduler.step()   # una vez por época, después de optimizer.step()</pre>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7">7 · Regularización: que no se aprenda el examen de memoria</h2>
+<div class="idea"><b>Idea:</b> una red grande puede memorizar los datos de entrenamiento y fallar con los nuevos (<b>sobreajuste</b>: como el alumno que se aprende las respuestas del examen del año pasado). Regularizar es ponérselo un poco difícil para que aprenda lo general.</div>
+<h3>7.1 · Dropout: apagar neuronas al azar</h3>
+<div class="idea"><b>Idea:</b> en cada paso de entrenamiento, cada neurona se apaga con probabilidad <i>p</i>. La red no puede depender de ninguna en concreto, como un equipo que entrena sabiendo que cualquiera puede faltar. Las que quedan se multiplican por 1/(1−<i>p</i>) para que la suma total se mantenga. Al evaluar (<code>model.eval()</code>) no se apaga nada.</div>
+<p>La salida del cuaderno con 10 unos y <i>p</i> = 0.5. <b>Cambia de modo, mueve p o haz otro sorteo.</b></p>
+<div class="w" id="w7a"></div>
+<pre>dropout = nn.Dropout(p=0.5); x = torch.ones(1, 10)
+dropout.train(); dropout(x)   # → [2, 2, 2, 2, 0, 0, 2, 0, 2, 2]   (al azar)
+dropout.eval();  dropout(x)   # → [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]</pre>
+<h3>7.2 · Recortar el gradiente</h3>
+<div class="idea"><b>Idea:</b> a veces un gradiente sale enorme (gradiente que «explota») y un solo paso lanza los pesos lejísimos. <code>clip_grad_norm_</code> mira la longitud de la flecha y, si pasa de <code>max_norm</code>, la encoge hasta ese tamaño <b>sin cambiar su dirección</b>.</div>
+<p><b>Arrastra la flecha gris</b> (el gradiente). La verde es lo que usa el optimizador.</p>
+<div class="w" id="w7b"></div>
+<pre>loss.backward()
+nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)   # entre backward y step
+optimizer.step()</pre>
+<h3>7.3 · Otras tres</h3>
+<ul>
+<li><b>BatchNorm</b>: dentro de la red, recoloca cada columna para que tenga media 0 y desviación 1 en el lote, y luego aprende su propia escala (γ) y desplazamiento (β); de ahí sus 2 parámetros por neurona. Ejemplo inventado: [2, 4, 6, 8] tiene media 5 y desviación 2.236 → [−1.342, −0.447, 0.447, 1.342]. Para transformers se usa <code>LayerNorm</code>, que normaliza cada ejemplo por separado.</li>
+<li><b>Weight decay</b>: castiga los pesos grandes (suma λ·‖w‖² a la pérdida); se pone en el optimizador (<code>weight_decay=0.01</code>). Lo normal es no aplicarlo a sesgos ni a BatchNorm.</li>
+<li><b>Data augmentation</b>: enseñar cada foto girada, recortada o con otro brillo. Solo en entrenamiento; en validación y examen, las fotos tal cual.</li>
+</ul>
+
+<!-- ============ 8 ============ -->
+<h2 id="s8">8 · Datos: Dataset y DataLoader</h2>
+<div class="idea"><b>Idea:</b> un <b>Dataset</b> es el almacén: sabe cuántos ejemplos hay (<code>__len__</code>) y te da el número <i>i</i> (<code>__getitem__</code>). Un <b>DataLoader</b> es el camarero: coge ejemplos del almacén, los <b>mezcla</b> (<code>shuffle</code>) y te los sirve en <b>lotes</b>. Mezclar importa: si los datos vienen ordenados por clase, la red vería cientos de «sietes» seguidos y olvidaría el resto.</div>
+<p>Los 1000 ejemplos del cuaderno, un cuadrado cada uno, coloreados según el lote en que caen. <b>Cambia el tamaño de lote, mezcla, y activa o quita <code>drop_last</code></b> (tirar el último lote si queda incompleto).</p>
+<div class="w" id="w8"></div>
+<pre>train_loader = DataLoader(dataset, batch_size=64, shuffle=True, drop_last=True)
+len(train_loader)    # → 15   (1000 // 64; los 40 que sobran se tiran)
+val_loader = DataLoader(dataset, batch_size=128, shuffle=False)
+len(val_loader)      # → 8    (7 llenos + uno de 104)
+train_ds, val_ds = random_split(dataset, [800, 200])   # 80 % / 20 %</pre>
+
+<!-- ============ 9 ============ -->
+<h2 id="s9">9 · El ciclo de entrenamiento</h2>
+<div class="idea"><b>Idea:</b> todo lo anterior se junta en cinco líneas que se repiten para cada lote: <b>borrar</b> los gradientes viejos, <b>predecir</b>, <b>medir</b> el error, <b>calcular</b> los gradientes, <b>dar el paso</b>. Es exactamente lo de la sección 2, pero con <code>optimizer</code> haciendo la resta por ti.</div>
+<p>Las cinco líneas aplicadas a la recta de la sección 2 (SGD, lr = 0.1), dos vueltas. <b>Dale a Siguiente</b> y mira qué cambia en cada línea.</p>
+<div class="w" id="w9a"></div>
+<div class="idea"><b>Trampa típica:</b> olvidar <code>optimizer.zero_grad()</code>. PyTorch <b>suma</b> los gradientes nuevos a los que ya había. En la segunda vuelta de arriba, sin borrar, <code>w.grad</code> sería −15 + 10 = −5 en lugar de 10: el paso iría en la dirección equivocada.</div>
+<p>El cuaderno entrena una CNN (421,834 parámetros) con las fotos de dígitos escritos a mano de MNIST: 55,000 de entrenamiento, 5,000 de validación y 10,000 de examen, 5 épocas con AdamW y lr con coseno. Estas son sus curvas reales. <b>Cambia entre pérdida y exactitud.</b></p>
+<div class="w" id="w9b"></div>
+<pre>for epoch in range(5):
+    model.train()                      # dropout y BatchNorm en modo entrenamiento
+    for X, y in train_loader:
+        optimizer.zero_grad()          # 1 borrar
+        logits = model(X)              # 2 predecir
+        loss = criterion(logits, y)    # 3 medir
+        loss.backward()                # 4 gradientes
+        optimizer.step()               # 5 paso
+    model.eval()                       # modo evaluación
+    with torch.no_grad(): ...          # validar sin apuntar
+    scheduler.step()
+# Mejor validación: 99.20 % · Examen: 99.19 % (pérdida 0.0248)</pre>
+<div class="idea"><b>¿Por qué la validación sale mejor que el entrenamiento?</b> Al entrenar el dropout está apagando la mitad de las neuronas del clasificador, y la exactitud de entrenamiento es la media de toda la época (incluidos los primeros lotes, cuando la red aún era mala). La validación se mide al final de la época y con todas las neuronas encendidas.</div>
+
+<!-- ============ 10 ============ -->
+<h2 id="s10">10 · Guardar y cargar</h2>
+<div class="idea"><b>Idea:</b> lo que aprende una red son sus números. <code>state_dict()</code> es un diccionario con todos ellos (nombre de la capa → tensor). Se guarda eso, no el modelo entero; para cargarlo, creas la misma arquitectura vacía y le metes los números.</div>
+<p><b>Dale a Reproducir.</b></p>
+<div class="w" id="w10"></div>
+<pre>torch.save(model.state_dict(), 'model_weights.pt')     # guardar los pesos
+model_new = ConvNet()                                  # misma forma, pesos al azar
+model_new.load_state_dict(torch.load('model_weights.pt'))
+model_new.eval()
+with torch.no_grad():
+    probs = F.softmax(model_new(img.unsqueeze(0)), dim=1)   # → predicción 7, confianza 100.00 %</pre>
+<p>Para poder <b>seguir entrenando</b> otro día hace falta más: un <i>checkpoint</i> con la época, los pesos, el estado del optimizador (sus medias de Adam) y del scheduler, y el historial.</p>
+
+<!-- ============ Resumen ============ -->
+<h2 id="res">Resumen en una tabla</h2>
+<div class="scroll">
+<table class="sum">
+<tr><th>Concepto</th><th>Qué es</th><th>PyTorch</th><th>Número para comprobar</th></tr>
+<tr><td><b>Tensor</b></td><td>Caja de números con forma; el lote va primero</td><td><code>.shape</code>, <code>flatten</code>, <code>unsqueeze</code></td><td>(32, 3, 64, 64) → (32, 12288)</td></tr>
+<tr><td><b>Autograd</b></td><td>Calcula los gradientes recorriendo las cuentas hacia atrás</td><td><code>loss.backward()</code>, <code>.grad</code></td><td>pérdida 7.5 · w.grad −15 · b.grad −5</td></tr>
+<tr><td><b>Capa lineal</b></td><td>Suma ponderada de todas las entradas</td><td><code>nn.Linear(512, 256)</code></td><td>131,328 parámetros</td></tr>
+<tr><td><b>Convolución</b></td><td>Filtro pequeño que recorre la imagen</td><td><code>nn.Conv2d(3, 64, 3, padding=1)</code></td><td>1792 parámetros · 224 → 224</td></tr>
+<tr><td><b>Pérdida</b></td><td>Un número que mide el error</td><td><code>MSELoss</code>, <code>CrossEntropyLoss</code></td><td>MSE 0.19 · CE 0.3036</td></tr>
+<tr><td><b>Optimizador</b></td><td>Decide el paso a partir del gradiente</td><td><code>AdamW</code>, <code>scheduler</code></td><td>coseno: lr 0.000905 tras la época 1</td></tr>
+<tr><td><b>Dropout</b></td><td>Apaga neuronas al azar al entrenar</td><td><code>nn.Dropout(0.5)</code></td><td>supervivientes × 2</td></tr>
+<tr><td><b>DataLoader</b></td><td>Sirve los datos en lotes mezclados</td><td><code>DataLoader(…, batch_size=64)</code></td><td>1000 ejemplos → 15 lotes</td></tr>
+<tr><td><b>Entrenar</b></td><td>zero_grad · forward · loss · backward · step</td><td><code>model.train()</code> / <code>model.eval()</code></td><td>MNIST: examen 99.19 %</td></tr>
+</table>
+</div>
+<div class="big">PyTorch no es magia: los tensores llevan los números, autograd calcula hacia dónde moverlos y el optimizador los mueve. Todo el resto (capas, pérdidas, dropout, lotes) son piezas que se enchufan en el mismo bucle de cinco líneas.</div>
+<h3>Lista de comprobación del cuaderno</h3>
+<ul>
+<li><b>Datos</b>: separar entrenamiento / validación / examen, normalizar, augmentation solo en entrenamiento.</li>
+<li><b>Modelo</b>: probar un forward con datos falsos para ver las formas, contar parámetros, <code>model.to(device)</code>.</li>
+<li><b>Entrenar</b>: <code>model.train()</code> antes de entrenar, <code>model.eval()</code> y <code>torch.no_grad()</code> antes de evaluar, <code>zero_grad()</code> antes de <code>backward()</code>.</li>
+<li><b>Guardar</b>: el mejor modelo según validación, y checkpoints de vez en cuando.</li>
+</ul>
+<footer>Apuntes generados a partir del cuaderno DL_02 (PyTorch básico). Funciona sin conexión: todo está en este archivo. Los números son los que imprime el cuaderno (y los que se recalculan aquí coinciden); la imagen de la convolución, el cuadro del pooling, el valle de los optimizadores y los sorteos nuevos de dropout y de mezcla son inventados.</footer>
+
+</main>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const C={blue:'#2563eb',orange:'#ea580c',green:'#16a34a',purple:'#7c3aed',red:'#dc2626',gray:'#8a877f',pink:'#db2777',teal:'#0d9488',amber:'#d97706',ink:'currentColor'};
+const SPC=[C.blue,C.orange,C.green];
+function E(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function H(tag,attrs,parent,html){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}if(html!=null)e.innerHTML=html;if(parent)parent.appendChild(e);return e}
+function f(x,d=4){const r=+(+x).toFixed(d);return (Object.is(r,-0)?0:r).toString()}
+const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function tween(o,dur,fn,done){if(RM)dur=1;cancelAnimationFrame(o._raf);const t0=performance.now();const go=now=>{const u=Math.min(1,(now-t0)/dur);fn(ease(u));if(u<1)o._raf=requestAnimationFrame(go);else if(done)done()};o._raf=requestAnimationFrame(go)}
+const dot=(a,b)=>a.reduce((s,ai,i)=>s+ai*b[i],0);
+const norm=a=>Math.sqrt(dot(a,a));
+const mul=(A,p)=>[A[0][0]*p[0]+A[0][1]*p[1],A[1][0]*p[0]+A[1][1]*p[1]];
+
+class Plot{
+  constructor(host,o){
+    const W=o.w||680,pad=o.pad??34,[x0,x1]=o.x,[y0,y1]=o.y;
+    this.sx=(W-2*pad)/(x1-x0);
+    let Hh;
+    if(o.h){Hh=o.h;this.sy=o.free?(Hh-2*pad)/(y1-y0):this.sx}else{this.sy=this.sx;Hh=Math.round((y1-y0)*this.sy+2*pad)}
+    Object.assign(this,{x0,x1,y0,y1,pad,W,H:Hh});
+    this.svg=E('svg',{viewBox:`0 0 ${W} ${Hh}`,class:'plot',role:'img','aria-label':o.label||'gráfico'},host);if(o.maxw){this.svg.style.maxWidth=o.maxw+'px';this.svg.style.margin='0 auto'}
+    this.grid=E('g',{},this.svg);
+    const gx=o.gx||1,gy=o.gy||gx;
+    const yAx=(y0<=0&&y1>=0)?this.Y(0):this.Y(y0), xAx=(x0<=0&&x1>=0)?this.X(0):this.X(x0);
+    for(let x=Math.ceil(x0/gx-1e-9)*gx;x<=x1+1e-9;x+=gx){const X=this.X(x);E('line',{x1:X,y1:this.Y(y1),x2:X,y2:this.Y(y0),class:Math.abs(x)<1e-9?'ax':'gr'},this.grid);
+      if(Math.abs(x)>1e-9&&o.ticks!==false)E('text',{x:X,y:Math.min(yAx+14,Hh-4),'text-anchor':'middle',class:'tick'},this.grid).textContent=f(x,2)}
+    for(let y=Math.ceil(y0/gy-1e-9)*gy;y<=y1+1e-9;y+=gy){const Yp=this.Y(y);E('line',{x1:this.X(x0),y1:Yp,x2:this.X(x1),y2:Yp,class:Math.abs(y)<1e-9?'ax':'gr'},this.grid);
+      if(Math.abs(y)>1e-9&&o.ticks!==false)E('text',{x:Math.max(xAx-5,22),y:Yp+4,'text-anchor':'end',class:'tick'},this.grid).textContent=f(y,2)}
+    if(o.xl)E('text',{x:this.X(x1),y:Hh-6,'text-anchor':'end',class:'tick'},this.grid).textContent=o.xl;
+    if(o.yl)E('text',{x:this.X(x0)+4,y:pad-12,class:'tick'},this.grid).textContent=o.yl;
+  }
+  X(x){return this.pad+(x-this.x0)*this.sx}
+  Y(y){return this.pad+(this.y1-y)*this.sy}
+  P(p){return [this.X(p[0]),this.Y(p[1])]}
+  g(){return E('g',{},this.svg)}
+  toWorld(ev){const pt=this.svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(this.svg.getScreenCTM().inverse());return [(q.x-this.pad)/this.sx+this.x0,this.y1-(q.y-this.pad)/this.sy]}
+  arrow(g,color,w=2.6,dash){const grp=E('g',{},g);const l=E('line',{stroke:color,'stroke-width':w,'stroke-linecap':'round'},grp);if(dash)l.setAttribute('stroke-dasharray',dash);const h=E('polygon',{fill:color},grp);const self=this;
+    return {el:grp,set(a,b){const [X1,Y1]=self.P(a),[X2,Y2]=self.P(b);const dx=X2-X1,dy=Y2-Y1,L=Math.hypot(dx,dy);if(L<2){grp.style.display='none';return}grp.style.display='';const hl=Math.min(10+w*1.6,L*.6),hw=hl*.45,ux=dx/L,uy=dy/L,bx=X2-ux*hl,by=Y2-uy*hl;
+      l.setAttribute('x1',X1);l.setAttribute('y1',Y1);l.setAttribute('x2',bx);l.setAttribute('y2',by);h.setAttribute('points',`${X2},${Y2} ${bx-uy*hw},${by+ux*hw} ${bx+uy*hw},${by-ux*hw}`)},
+      show(v){grp.style.opacity=v?1:0}}}
+  label(g,color,cls='lbl'){const t=E('text',{class:cls},g);if(color)t.style.fill=color;const self=this;return {el:t,set(p,s,dx=6,dy=-6,anchor='start'){const [X,Yp]=self.P(p);t.setAttribute('x',X+dx);t.setAttribute('y',Yp+dy);t.setAttribute('text-anchor',anchor);t.textContent=s},show(v){t.style.opacity=v?1:0}}}
+  line(g,a,b,attrs){const [x1,y1]=this.P(a),[x2,y2]=this.P(b);return E('line',Object.assign({x1,y1,x2,y2},attrs),g)}
+  setLine(el,a,b){const [x1,y1]=this.P(a),[x2,y2]=this.P(b);el.setAttribute('x1',x1);el.setAttribute('y1',y1);el.setAttribute('x2',x2);el.setAttribute('y2',y2)}
+  poly(g,pts,attrs){return E('polygon',Object.assign({points:pts.map(p=>this.P(p).join(',')).join(' ')},attrs),g)}
+  setPoly(el,pts){el.setAttribute('points',pts.map(p=>this.P(p).join(',')).join(' '))}
+  dot(g,p,r,color,attrs){const [cx,cy]=this.P(p);return E('circle',Object.assign({cx,cy,r,fill:color},attrs||{}),g)}
+  setDot(el,p){const [cx,cy]=this.P(p);el.setAttribute('cx',cx);el.setAttribute('cy',cy)}
+}
+
+function stepper(host,n,render,o={}){
+  const bar=H('div',{class:'bar'},host);
+  const prev=H('button',{},bar,'← Anterior');
+  const play=H('button',{},bar,'▶ Reproducir');
+  const next=H('button',{},bar,'Siguiente →');
+  const rst=H('button',{title:'Volver al principio'},bar,'↺');
+  const dots=H('span',{class:'dots'},bar);
+  let step=0,timer=null;
+  const draw=()=>{render(step);dots.textContent=`Paso ${step+1} de ${n}`};
+  const stop=()=>{clearInterval(timer);timer=null;play.textContent='▶ Reproducir'};
+  prev.onclick=()=>{stop();step=Math.max(0,step-1);draw()};
+  next.onclick=()=>{stop();step=Math.min(n-1,step+1);draw()};
+  rst.onclick=()=>{stop();step=0;draw()};
+  play.onclick=()=>{if(timer){stop();return}if(step>=n-1)step=0;draw();play.textContent='❚❚ Pausa';timer=setInterval(()=>{step++;draw();if(step>=n-1)stop()},o.interval||1800)};
+  return {bar,draw,reset(){stop();step=0;draw()},get step(){return step}};
+}
+
+/* ===== utilidades de esta página ===== */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ink='currentColor';
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const fl=(a,d=4)=>'['+a.map(v=>f(v,d)).join(', ')+']';
+const nf=n=>n.toLocaleString('en-US');
+const slider=(host,label,min,max,step,val)=>{const sl=host.querySelector('.sl')||H('div',{class:'sl'},host);H('label',{},sl,label);const i=H('input',{type:'range',min,max,step,value:val},sl);const o=H('output',{},sl);return [i,o]};
+function player(bar,inp,draw,ms){const b=H('button',{},bar,'▶ Reproducir');let t=null;const stop=()=>{clearInterval(t);t=null;b.textContent='▶ Reproducir'};
+  b.onclick=()=>{if(t){stop();return}if(+inp.value>=+inp.max)inp.value=inp.min;b.textContent='❚❚ Pausa';t=setInterval(()=>{inp.value=+inp.value+(+inp.step||1);draw();if(+inp.value>=+inp.max)stop()},ms)};
+  inp.addEventListener('input',stop);return b}
+function txt(g,x,y,s,o={}){const t=E('text',Object.assign({x,y,class:'tick'},o),g);t.textContent=s;return t}
+function draggable(P,cb){let d=false;P.svg.addEventListener('pointerdown',ev=>{d=true;P.svg.setPointerCapture(ev.pointerId);cb(P.toWorld(ev))});
+  P.svg.addEventListener('pointermove',ev=>{if(d)cb(P.toWorld(ev))});P.svg.addEventListener('pointerup',()=>d=false)}
+function clipTo(P){const id='cp'+Math.random().toString(36).slice(2);const cp=E('clipPath',{id},P.svg);E('rect',{x:P.X(P.x0),y:P.Y(P.y1),width:P.X(P.x1)-P.X(P.x0),height:P.Y(P.y0)-P.Y(P.y1)},cp);return E('g',{'clip-path':`url(#${id})`},P.svg)}
+const PTS=[1,2,3,4],YT=[2,4,6,8];   /* los datos de la sección 2 del cuaderno: y = 2x */
+const lossAt=(w,b)=>mean(PTS.map((x,i)=>(w*x+b-YT[i])**2));
+const gradAt=(w,b)=>{const r=PTS.map((x,i)=>w*x+b-YT[i]);return [mean(r.map((v,i)=>2*v*PTS[i])),mean(r.map(v=>2*v))]};
+
+/* ================= 1: operaciones de forma ================= */
+(function(){
+  const host=document.getElementById('w1');const msg=H('div',{class:'msg'},host);
+  const svg=E('svg',{viewBox:'0 0 680 190',class:'plot',role:'img','aria-label':'Dibujo de la forma del tensor'},host);
+  const dims=H('div',{style:'margin:8px 0;text-align:center'},host);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  const RGB=['#ef4444','#22c55e','#3b82f6'];
+  const N4=['lote','canales','alto','ancho'];
+  const S=[
+    {sh:[32,3,64,64],nm:N4,kind:'chw',n:32,m:'Un lote de <b>32 imágenes</b> en color. Cada una son 3 capas (rojo, verde, azul) de 64×64 píxeles.',c:'images = torch.randn(32, 3, 64, 64) → 32 · 3 · 64 · 64 = 393216 números'},
+    {sh:[32,12288],nm:['lote','números por imagen'],nw:[1],kind:'flat',n:32,m:'<code>flatten(start_dim=1)</code>: cada imagen se <b>aplasta en una fila</b> larga. El lote (la primera dimensión) no se toca.',c:'3 · 64 · 64 = <span class="hy">12288</span> números por imagen → forma (32, 12288)'},
+    {sh:[32,3,64,64],nm:N4,nw:[1,2,3],kind:'chw',n:32,m:'<code>view(32, 3, 64, 64)</code>: la fila se vuelve a doblar. Los números son los mismos; solo cambia cómo se agrupan.',c:'32 · 12288 = 32 · 3 · 64 · 64 = 393216 números, antes y después'},
+    {sh:[32,64,64,3],nm:['lote','alto','ancho','canales'],nw:[3],kind:'hwc',n:32,m:'<code>permute(0, 2, 3, 1)</code>: se <b>cambia el orden</b>. PyTorch pone los canales delante; numpy y las fotos, al final (cada píxel lleva sus 3 colores juntos).',c:'(32, 3, 64, 64) → (32, 64, 64, <span class="hy">3</span>): la dimensión 1 (canales) pasa al final'},
+    {sh:[3,64,64],nm:['canales','alto','ancho'],kind:'chw',n:1,nobatch:true,m:'Una <b>sola imagen</b>: (3, 64, 64). Le falta la dimensión del lote, y las capas de PyTorch siempre la esperan.',c:'single_img = torch.randn(3, 64, 64)'},
+    {sh:[1,3,64,64],nm:N4,nw:[0],kind:'chw',n:1,m:'<code>unsqueeze(0)</code>: se <b>añade una dimensión de tamaño 1</b> delante. Ahora es «un lote de 1 imagen».',c:'(3, 64, 64) → (<span class="hy">1</span>, 3, 64, 64)'}
+  ];
+  function card(g,x,y,s){for(let c=2;c>=0;c--)E('rect',{x:x+c*10,y:y+(2-c)*10,width:s,height:s,rx:4,fill:RGB[c],opacity:.8,stroke:'#fff','stroke-width':1.5},g)}
+  function hwc(g,x,y,s){const q=s/4;for(let r=0;r<4;r++)for(let c=0;c<4;c++)for(let k=0;k<3;k++)E('rect',{x:x+c*q+k*q/3,y:y+r*q,width:q/3,height:q-2,fill:RGB[k],opacity:.8},g)}
+  const sp=stepper(host,S.length,st=>{
+    const k=S[st];svg.innerHTML='';const g=E('g',{},svg);
+    if(k.kind==='flat'){for(let r=0;r<4;r++)[0,1,2].forEach(c=>E('rect',{x:20+c*190,y:16+r*30,width:190,height:18,fill:RGB[c],opacity:.8},g));
+      txt(g,20,150,'cada foto → una fila: 4096 rojos, luego 4096 verdes, luego 4096 azules',{style:'font-size:13px'});txt(g,20,172,'… y 28 filas más',{style:'font-size:13px'})}
+    else{const n=Math.min(k.n,4);for(let i=0;i<n;i++)(k.kind==='hwc'?hwc:card)(g,20+i*140,k.kind==='hwc'?40:30,k.kind==='hwc'?110:100);
+      if(k.n>4)txt(g,590,95,'… 28 más',{style:'font-size:13px'});
+      if(k.n===1){if(k.nobatch)txt(g,175,95,'sin dimensión de lote',{style:'font-size:13px'});
+        else{E('rect',{x:8,y:18,width:146,height:146,fill:'none',stroke:C.amber,'stroke-dasharray':'6 4','stroke-width':2,rx:8},g);txt(g,175,95,'un lote con 1 imagen',{style:'font-size:13px'})}}}
+    dims.innerHTML='forma: '+k.sh.map((v,i)=>`<span class="dim${k.nw&&k.nw.includes(i)?' new':''}">${v}<small>${k.nm[i]}</small></span>`).join('');
+    msg.innerHTML=k.m;calc.innerHTML=k.c;
+  },{interval:2600});
+  sp.draw();
+})();
+
+/* ================= 2a: un paso de autograd ================= */
+(function(){
+  const host=document.getElementById('w2a');const msg=H('div',{class:'msg'},host);
+  const P=new Plot(host,{x:[0,4.6],y:[0,12.5],gx:1,gy:2,h:300,free:true,w:560,maxw:560,xl:'x →',yl:'y',label:'Un paso de autograd'});
+  const g=P.g();
+  const res=PTS.map(()=>P.line(g,[0,0],[0,0],{stroke:C.red,'stroke-width':2.2,'stroke-dasharray':'4 3'}));
+  const ln=P.line(g,[0,0],[1,1],{stroke:C.orange,'stroke-width':2.6});
+  PTS.forEach((x,i)=>P.dot(g,[x,YT[i]],6,C.blue));
+  const pr=PTS.map(()=>P.dot(g,[0,0],5,C.orange,{stroke:'#fff','stroke-width':1.5}));
+  const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  function setL(w,b){P.setLine(ln,[0,b],[4.6,4.6*w+b]);PTS.forEach((x,i)=>{P.setDot(pr[i],[x,w*x+b]);P.setLine(res[i],[x,w*x+b],[x,YT[i]])})}
+  const show=(a,v)=>a.forEach(e=>e.style.display=v?'':'none');
+  const err=PTS.map((x,i)=>x-YT[i]);const [gw,gb]=gradAt(1,0);const w1=1-.1*gw,b1=-.1*gb;const an={};
+  const M=['Cuatro puntos que siguen <b>y = 2x</b> (azules). La recta naranja empieza mal: <b>w = 1, b = 0</b>.',
+    '<b>Forward</b> (hacia delante): cada x pasa por la recta y sale una predicción (puntos naranjas).',
+    '<b>Pérdida</b>: los trozos rojos son los errores. Se elevan al cuadrado y se hace la media.',
+    '<code>loss.backward()</code>: PyTorch recorre las cuentas hacia atrás y calcula <b>w.grad</b>.',
+    '…y <b>b.grad</b>. Los dos son negativos: subir w y b hace bajar la pérdida.',
+    '<b>Paso</b>: w ← w − lr·w.grad con lr = 0.1. La recta sube; se pasa un poco, pero la pérdida ya baja.'];
+  const K=[`x = [1, 2, 3, 4] · y = [2, 4, 6, 8] · w = 1 · b = 0`,
+    `y_pred = 1·x + 0 = <span class="hy">[1, 2, 3, 4]</span>`,
+    `errores = y_pred − y = ${fl(err)} → al cuadrado ${fl(err.map(e=>e*e))} → media = <span class="hy">${f(lossAt(1,0))}</span>`,
+    `w.grad = media(2·error·x) = media(${fl(PTS.map((x,i)=>2*err[i]*x))}) = <span class="hy">${f(gw)}</span>`,
+    `b.grad = media(2·error) = media(${fl(err.map(e=>2*e))}) = <span class="hy">${f(gb)}</span>`,
+    `w = 1 − 0.1·(${f(gw)}) = <span class="hg">${f(w1)}</span> · b = 0 − 0.1·(${f(gb)}) = <span class="hg">${f(b1)}</span> · pérdida: 7.5 → <span class="hg">${f(lossAt(w1,b1))}</span>`];
+  const sp=stepper(host,6,s=>{cancelAnimationFrame(an._raf);
+    if(s<5)setL(1,0);else tween(an,900,u=>setL(1+(w1-1)*u,b1*u));
+    show(pr,s>=1);show(res,s>=2);msg.innerHTML=M[s];calc.innerHTML=K[s]},{interval:2400});
+  sp.draw();
+})();
+
+/* ================= 2b: 100 épocas ================= */
+(function(){
+  const host=document.getElementById('w2b');
+  const hist=[{w:1,b:0}];let w=1,b=0;
+  for(let e=0;e<100;e++){const [gw,gb]=gradAt(w,b);w-=.1*gw;b-=.1*gb;hist.push({w,b})}
+  hist.forEach(h=>h.L=lossAt(h.w,h.b));
+  const row=H('div',{class:'cols'},host);const a=H('div',{},row),c=H('div',{},row);
+  const P=new Plot(a,{x:[0,4.6],y:[0,12.5],gx:1,gy:2,h:280,free:true,w:340,xl:'x →',yl:'y',label:'La recta durante el entrenamiento'});
+  const g=P.g();PTS.forEach((x,i)=>P.dot(g,[x,YT[i]],5,C.blue));const ln=P.line(g,[0,0],[1,1],{stroke:C.orange,'stroke-width':2.6});
+  const Q=new Plot(c,{x:[0,100],y:[-5,1],gx:20,gy:1,h:280,free:true,w:340,pad:50,ticks:false,yl:'pérdida (escala log)',label:'La pérdida durante el entrenamiento'});
+  const q=Q.g();['10','1','0.1','0.01','0.001','0.0001','0.00001'].forEach((s,i)=>txt(q,Q.X(0)-5,Q.Y(1-i)+4,s,{'text-anchor':'end'}));
+  [0,20,40,60,80,100].forEach(x=>txt(q,Q.X(x),Q.Y(-5)+16,x,{'text-anchor':'middle'}));txt(q,Q.X(100),Q.H-6,'época →',{'text-anchor':'end'});
+  E('polyline',{points:hist.map((h,e)=>Q.P([e,Math.log10(h.L)]).join(',')).join(' '),fill:'none',stroke:C.red,'stroke-width':2.4},q);
+  const mk=Q.dot(q,[0,0],6,C.red,{stroke:'#fff','stroke-width':1.5});
+  const bar=H('div',{class:'bar'},host);const [ie,oe]=slider(host,'época',0,100,1,0);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  function draw(){const e=+ie.value,h=hist[e];oe.textContent=e;P.setLine(ln,[0,h.b],[4.6,4.6*h.w+h.b]);P.setDot(mk,[e,Math.log10(h.L)]);
+    let note='';if(e===100)note='<br># cuaderno, resultado final: w=1.9950, b=0.0146';
+    else if(e%20===1&&e<100)note=`<br># cuaderno: «Epoch ${e-1}: … w=${f(h.w,4)}, b=${f(h.b,4)}» (w y b ya actualizados)`;
+    else if(e%20===0)note=`<br># cuaderno: «Epoch ${e}: Loss=${h.L.toFixed(6)}» (la pérdida antes de actualizar)`;
+    calc.innerHTML=`tras ${e} pasos: w = ${f(h.w,4)} · b = ${f(h.b,4)} · pérdida = <span class="hy">${h.L.toFixed(6)}</span>`+note}
+  player(bar,ie,draw,70);ie.oninput=draw;draw();
+})();
+
+/* ================= 3a: una capa lineal ================= */
+(function(){
+  const host=document.getElementById('w3a');
+  const svg=E('svg',{viewBox:'0 0 680 250',class:'plot',role:'img','aria-label':'Capa lineal: cada línea es un peso'},host);
+  const [ii,oi]=slider(host,'entradas',1,6,1,4),[io,oo]=slider(host,'salidas',1,6,1,3);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  const ys=n=>[...Array(n).keys()].map(k=>125+(k-(n-1)/2)*38);
+  function draw(){const ni=+ii.value,no=+io.value;oi.textContent=ni;oo.textContent=no;svg.innerHTML='';const g=E('g',{},svg);
+    const A=ys(ni),B=ys(no);
+    A.forEach((ya,i)=>B.forEach((yb,j)=>{const v=Math.sin(i*12.9898+j*78.233)*43758.5453%1;E('line',{x1:220,y1:ya,x2:460,y2:yb,stroke:v>0?C.blue:C.orange,'stroke-width':.8+Math.abs(v)*2.4,opacity:.75},g)}));
+    A.forEach((y,i)=>{E('circle',{cx:220,cy:y,r:13,fill:C.gray},g);txt(g,198,y+4,'x'+(i+1),{'text-anchor':'end',style:'font-size:13px'})});
+    B.forEach((y,j)=>{E('circle',{cx:460,cy:y,r:13,fill:C.green},g);txt(g,482,y+4,'salida '+(j+1)+'  (+ b'+(j+1)+')',{style:'font-size:13px'})});
+    txt(g,220,20,'entradas',{'text-anchor':'middle'});txt(g,460,20,'salidas',{'text-anchor':'middle'});
+    calc.innerHTML=`pesos (líneas): ${ni}·${no} = ${ni*no} · sesgos: ${no} · parámetros = <span class="hy">${ni*no+no}</span><br>nn.Linear(512, 256): 512·256 + 256 = ${nf(512*256+256)} &nbsp;# cuaderno: 131328`}
+  ii.oninput=io.oninput=draw;draw();
+  H('p',{class:'hint'},host,'Azul = peso positivo, naranja = negativo, grosor = tamaño (valores de adorno; al crear la capa salen al azar).');
+})();
+
+/* ================= 3b: contar parámetros ================= */
+(function(){
+  const host=document.getElementById('w3b');
+  const L=(a,b)=>({n:`Linear(${a}, ${b})`,p:a*b+b,c:`${a}·${b} + ${b}`});
+  const BN=n=>({n:`BatchNorm1d(${n})`,p:2*n,c:`2·${n} (γ y β)`});
+  const Z=n=>({n,p:0,c:'sin parámetros'});
+  const RB={n:'Bloque residual',p:2*(256*256+256)+2*2*256,c:'2·(256·256 + 256) + 2·(2·256)'};
+  const M={
+    'Sequential':{L:[L(784,512),Z('ReLU'),Z('Dropout(0.2)'),L(512,256),Z('ReLU'),Z('Dropout(0.2)'),L(256,10)],nb:'(el cuaderno no imprime este total: sale de sumar las capas)'},
+    'MLP (clase)':{L:[L(784,512),BN(512),Z('ReLU'),Z('Dropout(0.3)'),L(512,256),BN(256),Z('ReLU'),Z('Dropout(0.3)'),L(256,128),BN(128),Z('ReLU'),Z('Dropout(0.3)'),L(128,10)],nb:'# cuaderno: 569,226'},
+    'ResNet':{L:[L(784,256),BN(256),Z('ReLU'),RB,RB,RB,RB,L(256,10)],nb:'# cuaderno: 734,474'}};
+  const bar=H('div',{class:'bar'},host);const list=H('div',{class:'bars'},host);const msg=H('div',{class:'msg'},host);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  let sp=null;const btns={};
+  function pick(name){Object.values(btns).forEach(b=>b.classList.remove('on'));btns[name].classList.add('on');
+    const m=M[name],mx=Math.max(...m.L.map(r=>r.p));list.innerHTML='';
+    const rows=m.L.map(r=>{const lab=H('label',{class:'mono',style:'font-size:13px'},list,r.n);const wrap=H('span',{},list);const i=H('i',{style:`width:${r.p/mx*100}%;${r.p?'':'height:2px'}`},wrap);const n=H('span',{class:'n'},list,nf(r.p));return [lab,wrap,n]});
+    if(sp)sp.bar.remove();
+    sp=stepper(host,m.L.length+1,s=>{let run=0;rows.forEach((r,k)=>{if(k<s)run+=m.L[k].p;r.forEach(e=>e.style.opacity=k<s?1:.3);r[0].style.fontWeight=k===s-1?700:400});
+      if(s===0){msg.innerHTML=`<b>${name}</b>: ${m.L.length} capas. Dale a Reproducir para contarlas.`;calc.innerHTML='total acumulado: 0'}
+      else{const r=m.L[s-1];msg.innerHTML=`Capa ${s}: <b>${r.n}</b>`;calc.innerHTML=`${r.c} = ${nf(r.p)} · total acumulado: <span class="${s===m.L.length?'hg':'hy'}">${nf(run)}</span>`+(s===m.L.length?' &nbsp;'+m.nb:'')}},{interval:900});
+    sp.draw()}
+  Object.keys(M).forEach(k=>{btns[k]=H('button',{},bar,k);btns[k].onclick=()=>pick(k)});
+  pick('MLP (clase)');
+})();
+
+/* ================= 4a: convolución paso a paso (imagen inventada) ================= */
+(function(){
+  const host=document.getElementById('w4a');const msg=H('div',{class:'msg'},host);
+  const IMG=[...Array(6)].map(()=>[0,0,1,1,0,0]),K=[[-1,0,1],[-1,0,1],[-1,0,1]];
+  const flow=H('div',{class:'flow'},host);
+  const blk=(cols,nm)=>{const d=H('div',{},flow);const gr=H('div',{class:'g6',style:`grid-template-columns:repeat(${cols},32px)`},d);H('div',{class:'nm'},d,nm);return gr};
+  const gi=blk(6,'imagen 6×6 (inventada)');H('div',{style:'font-size:22px'},flow,'∗');const gk=blk(3,'filtro 3×3');H('div',{style:'font-size:22px'},flow,'=');const go=blk(4,'salida 4×4');
+  const ci=IMG.flat().map(v=>H('div',{class:v?'on1':''},gi,v));
+  K.flat().forEach(v=>H('div',{class:v>0?'pos':v<0?'neg':'zero'},gk,v));
+  const co=[...Array(16)].map(()=>H('div',{},go,''));
+  const OUT=[...Array(16)].map((_,p)=>{const r=p/4|0,c=p%4;let s=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++)s+=K[a][b]*IMG[r+a][c+b];return s});
+  const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  const sp=stepper(host,17,s=>{ci.forEach(e=>e.classList.remove('hi'));
+    co.forEach((e,q)=>{e.className='';e.textContent='';if(q<s){e.textContent=OUT[q];e.className=OUT[q]>0?'pos':OUT[q]<0?'neg':'zero'}if(q===s-1)e.classList.add('hi')});
+    if(s===0){msg.innerHTML='El filtro se va a colocar encima de cada trozo de 3×3 de la imagen: 4 posiciones por fila × 4 filas = 16 números de salida.';calc.innerHTML='4 = 6 − 3 + 1 posiciones por fila';return}
+    const p=s-1,r=p/4|0,c=p%4;for(let a=0;a<3;a++)for(let b=0;b<3;b++)ci[(r+a)*6+c+b].classList.add('hi');
+    const lf=[0,1,2].map(a=>IMG[r+a][c]),rt=[0,1,2].map(a=>IMG[r+a][c+2]);const v=OUT[p];
+    msg.innerHTML=`Posición fila ${r+1}, columna ${c+1}: `+(v>0?'<span class="hg">de blanco a gris</span>: borde izquierdo de la franja':v<0?'<span class="hr">de gris a blanco</span>: borde derecho':'nada cambia');
+    calc.innerHTML=`−(${lf.join(' + ')}) + (${rt.join(' + ')}) = <span class="${v>0?'hg':v<0?'hr':'hy'}">${v}</span> &nbsp;# columna izquierda ×(−1), central ×0, derecha ×1`},{interval:900});
+  sp.draw();
+})();
+
+/* ================= 4b: tamaño de salida ================= */
+(function(){
+  const host=document.getElementById('w4b');
+  const svg=E('svg',{viewBox:'0 0 680 170',class:'plot',role:'img','aria-label':'Ventanas de la convolución y tamaño de salida'},host);
+  const [iH,oH]=slider(host,'H<sub>ent</sub>',3,20,1,6),[ik,ok]=slider(host,'k',1,7,1,3),[ip,op]=slider(host,'p',0,3,1,0),[is,os]=slider(host,'s',1,3,1,1);
+  const bar=H('div',{class:'bar'},host);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  [['Sin padding (la de arriba)',6,3,0,1],['3×3 con padding 1',8,3,1,1],['MaxPool 2×2',8,2,0,2]].forEach(([t,h,k,p,s])=>{const b=H('button',{},bar,t);b.onclick=()=>{iH.value=h;ik.value=k;ip.value=p;is.value=s;draw()}});
+  function draw(){const h=+iH.value,k=+ik.value,p=+ip.value,s=+is.value;oH.textContent=h;ok.textContent=k;op.textContent=p;os.textContent=s;
+    svg.innerHTML='';const g=E('g',{},svg);const T=h+2*p,cw=Math.min(30,640/T),x0=(680-T*cw)/2;
+    const ho=T>=k?Math.floor((T-k)/s)+1:0;
+    for(let i=0;i<T;i++){const pad=i<p||i>=p+h;const r=E('rect',{x:x0+i*cw+1,y:20,width:cw-2,height:cw-2,rx:3},g);r.style.fill=pad?'none':'var(--axis)';if(pad){r.style.stroke='var(--axis)';r.setAttribute('stroke-dasharray','3 2')}}
+    const ox=(680-ho*cw)/2;
+    for(let j=0;j<ho;j++){const cx=x0+(j*s+k/2)*cw;E('line',{x1:cx,y1:20+cw,x2:ox+j*cw+cw/2,y2:120,stroke:C.amber,'stroke-width':1.4,opacity:.8},g);
+      E('rect',{x:ox+j*cw+1,y:120,width:cw-2,height:cw-2,rx:3,fill:C.green,opacity:.85},g)}
+    txt(g,x0,14,'entrada'+(p?' (los huecos son el relleno de ceros)':''));txt(g,ox,166,'salida');
+    calc.innerHTML=ho>0?`H<sub>sal</sub> = ⌊(${h} + 2·${p} − ${k}) / ${s}⌋ + 1 = ⌊${T-k}/${s}⌋ + 1 = <span class="hy">${ho}</span>`+(k===3&&p===1&&s===1?' &nbsp;# con k=3, p=1, s=1 el tamaño no cambia: 224 → 224 en el cuaderno':'')+(k===2&&p===0&&s===2?' &nbsp;# la mitad: 56 → 28 en el cuaderno':'')
+      :'<span class="hr">el filtro no cabe</span>: la entrada con relleno es más pequeña que el filtro'}
+  [iH,ik,ip,is].forEach(i=>i.oninput=draw);draw();
+})();
+
+/* ================= 4c: pooling (números inventados) ================= */
+(function(){
+  const host=document.getElementById('w4c');const msg=H('div',{class:'msg'},host);
+  const A=[[1,3,2,0],[4,6,1,1],[0,2,5,7],[1,1,3,2]];let mode='max';
+  const bar=H('div',{class:'bar'},host);const bm=H('button',{class:'on'},bar,'MaxPool (máximo)'),ba=H('button',{},bar,'AvgPool (media)');
+  const flow=H('div',{class:'flow'},host);
+  const d1=H('div',{},flow);const gi=H('div',{class:'g6',style:'grid-template-columns:repeat(4,32px)'},d1);H('div',{class:'nm'},d1,'entrada 4×4 (inventada)');
+  H('div',{style:'font-size:22px'},flow,'→');
+  const d2=H('div',{},flow);const go=H('div',{class:'g6',style:'grid-template-columns:repeat(2,32px)'},d2);H('div',{class:'nm'},d2,'salida 2×2');
+  const ci=A.flat().map(v=>H('div',{},gi,v));const co=[0,1,2,3].map(()=>H('div',{},go,''));
+  const calc=H('div',{class:'calc'},host);
+  const blk=q=>{const r=(q>>1)*2,c=(q&1)*2;return [[r,c],[r,c+1],[r+1,c],[r+1,c+1]]};
+  const val=q=>{const v=blk(q).map(([r,c])=>A[r][c]);return mode==='max'?Math.max(...v):mean(v)};
+  const sp=stepper(host,5,s=>{ci.forEach(e=>e.className='');co.forEach((e,q)=>{e.className='';e.textContent=q<s?f(val(q),2):''});
+    if(s===0){msg.innerHTML='Se parte la entrada en 4 cuadrados de 2×2 (ventana 2, salto 2).';calc.innerHTML='4×4 → 2×2: la mitad de alto y de ancho';return}
+    const q=s-1,v=blk(q).map(([r,c])=>A[r][c]);blk(q).forEach(([r,c])=>ci[r*4+c].classList.add('hi'));co[q].classList.add('hi');
+    msg.innerHTML=`Cuadrado ${s} de 4.`;calc.innerHTML=`${mode==='max'?'max':'media'}(${v.join(', ')}) = <span class="hy">${f(val(q),2)}</span>`},{interval:1300});
+  bm.onclick=()=>{mode='max';bm.classList.add('on');ba.classList.remove('on');sp.draw()};ba.onclick=()=>{mode='avg';ba.classList.add('on');bm.classList.remove('on');sp.draw()};
+  sp.draw();
+})();
+
+/* ================= 4d: activaciones ================= */
+(function(){
+  const host=document.getElementById('w4d');
+  const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
+  const ACT={ReLU:x=>Math.max(0,x),LeakyReLU:x=>x>0?x:.1*x,GELU:x=>.5*x*(1+erf(x/Math.SQRT2)),Sigmoid:x=>1/(1+Math.exp(-x)),Tanh:Math.tanh,SiLU:x=>x/(1+Math.exp(-x))};
+  const USE={ReLU:'max(0, x): la opción por defecto',LeakyReLU:'como ReLU, pero los negativos pasan ×0.1',GELU:'ReLU suave: transformers, modelos modernos',Sigmoid:'entre 0 y 1: salida de sí/no',Tanh:'entre −1 y 1',SiLU:'x·sigmoid(x): ResNets modernas, EfficientNet'};
+  const bar=H('div',{class:'bar'},host);
+  const P=new Plot(host,{x:[-3,3],y:[-1.2,3],gx:1,gy:1,h:300,free:true,w:560,maxw:560,xl:'x →',label:'Funciones de activación'});
+  const g=P.g();const pl={};
+  Object.keys(ACT).forEach(k=>{pl[k]=E('polyline',{points:[...Array(121).keys()].map(i=>{const x=-3+i/20;return P.P([x,ACT[k](x)]).join(',')}).join(' '),fill:'none',stroke:C.gray,'stroke-width':1.2,opacity:.45},g)});
+  const mk=P.dot(g,[0,0],7,C.red,{stroke:'#fff','stroke-width':1.5});
+  const [ix,ox]=slider(host,'x',-3,3,.1,-1);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  let cur='ReLU';const btn={};
+  Object.keys(ACT).forEach(k=>{btn[k]=H('button',{},bar,k);btn[k].onclick=()=>{cur=k;draw()}});
+  function draw(){const x=+ix.value,v=ACT[cur](x);ox.textContent=f(x,1);
+    Object.keys(ACT).forEach(k=>{const on=k===cur;btn[k].classList.toggle('on',on);pl[k].setAttribute('stroke',on?C.red:C.gray);pl[k].setAttribute('stroke-width',on?3:1.2);pl[k].setAttribute('opacity',on?1:.45);if(on)g.appendChild(pl[k])});
+    g.appendChild(mk);P.setDot(mk,[x,v]);calc.innerHTML=`${cur}(${f(x,1)}) = <span class="hy">${f(v,4)}</span> · ${USE[cur]}`}
+  ix.oninput=draw;draw();
+})();
+
+/* ================= 5a: MSE, L1, Huber ================= */
+(function(){
+  const host=document.getElementById('w5a');
+  const T=[3,-.5,2,1],P0=[2.5,0,2.1,1.5];
+  const [ip,op]=slider(host,'predicción 1',-4,9,.1,2.5);
+  const cols=H('div',{class:'cols',style:'grid-template-columns:repeat(auto-fit,minmax(180px,1fr))'},host);
+  const mk=t=>{const d=H('div',{},cols);H('b',{},d,t);const gr=H('div',{class:'bars'},d);return [0,1,2,3,4].map(k=>{H('label',{},gr,k<4?'ej. '+(k+1):'media');const s=H('span',{},gr);const i=H('i',{},s);const n=H('span',{class:'n'},gr);return [i,n]})};
+  const B=[mk('MSE: e²'),mk('L1: |e|'),mk('Huber')];
+  const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  const hub=e=>Math.abs(e)<1?.5*e*e:Math.abs(e)-.5;
+  function draw(){const p=P0.slice();p[0]=+ip.value;op.textContent=f(p[0],1);const e=p.map((v,i)=>v-T[i]);
+    const V=[e.map(x=>x*x),e.map(Math.abs),e.map(hub)].map(a=>[...a,mean(a)]);const mx=Math.max(1,...V.flat());
+    V.forEach((a,c)=>a.forEach((v,k)=>{B[c][k][0].style.width=v/mx*100+'%';B[c][k][0].style.background=k===4?C.red:'';B[c][k][1].textContent=f(v,3)}));
+    const [m,l,h]=V.map(a=>a[4]);
+    calc.innerHTML=`pred = ${fl(p,1)} · real = ${fl(T,1)} · errores = ${fl(e,2)}<br>MSE = <span class="hy">${f(m,4)}</span> · L1 = <span class="hy">${f(l,4)}</span> · Huber = <span class="hy">${f(h,4)}</span>`+
+      (p[0]===2.5?' &nbsp;# cuaderno: 0.1900 · 0.4000 · 0.0950':`<br>respecto al cuaderno: MSE ×${f(m/.19,1)} · L1 ×${f(l/.4,1)} · Huber ×${f(h/.095,1)}`)}
+  ip.oninput=draw;draw();
+})();
+
+/* ================= 5b: softmax y entropía cruzada ================= */
+(function(){
+  const host=document.getElementById('w5b');const msg=H('div',{class:'msg'},host);
+  const LG=[[2,1,.1],[.5,2.5,.3],[.1,.2,2]],TG=[0,1,2],CW=[.1,1,.5];
+  const PR=LG.map(r=>{const e=r.map(Math.exp),s=e.reduce((a,b)=>a+b);return e.map(v=>v/s)});
+  const PC=PR.map((r,i)=>r[TG[i]]),CE=PC.map(p=>-Math.log(p));
+  const wrap=H('div',{class:'scroll'},host);const t=H('table',{class:'st'},wrap);
+  const hr=H('tr',{},t);['','logits','softmax','p correcta','−ln p'].forEach(s=>H('th',{style:'text-align:center'},hr,s));
+  const cells=LG.map((r,i)=>{const tr=H('tr',{},t);H('th',{},tr,'ej. '+(i+1));return [0,1,2,3].map(()=>H('td',{style:'text-align:left'},tr,''))});
+  const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  const ex=v=>Math.exp(v);
+  const M=['Cada fila es un ejemplo con 3 puntuaciones (<b>logits</b>), una por clase. La correcta está en <b>negrita</b>.',
+    '<b>Softmax</b>: e elevado a cada logit, dividido por la suma. Ahora son probabilidades y suman 1.',
+    'Solo importa la probabilidad que se dio a la <b>clase correcta</b>.',
+    'Cada una se convierte en una penalización: <b>−ln p</b>. Cuanto más segura y acertada, más cerca de 0.',
+    'La pérdida del lote es la <b>media</b>.',
+    'Dos variantes del cuaderno: <b>pesos por clase</b> (una clase rara cuenta más) y <b>focal loss</b> (casi ignora los ejemplos fáciles y se centra en los difíciles).'];
+  const wce=CE.reduce((s,v,i)=>s+CW[TG[i]]*v,0)/TG.reduce((s,c)=>s+CW[c],0),foc=mean(CE.map(c=>.25*(1-Math.exp(-c))**2*c));
+  const K=['logits = [[2, 1, 0.1], [0.5, 2.5, 0.3], [0.1, 0.2, 2]] · clases correctas = [0, 1, 2]',
+    `ej. 1: e²/(e² + e¹ + e⁰·¹) = ${f(ex(2),3)} / (${f(ex(2),3)} + ${f(ex(1),3)} + ${f(ex(.1),3)}) = <span class="hy">${f(PR[0][0],4)}</span>`,
+    `p = ${fl(PC)}`,
+    CE.map((c,i)=>`−ln(${f(PC[i],4)}) = ${f(c,4)}`).join(' · '),
+    `CE = media(${fl(CE)}) = <span class="hg">${f(mean(CE),4)}</span> &nbsp;# cuaderno: 0.3036`,
+    `con pesos [0.1, 1, 0.5]: (0.1·${f(CE[0],3)} + 1·${f(CE[1],3)} + 0.5·${f(CE[2],3)}) / (0.1 + 1 + 0.5) = <span class="hg">${f(wce,4)}</span> &nbsp;# cuaderno: 0.2491<br>focal (γ = 2): media(0.25·(1 − p)²·(−ln p)) = <span class="hg">${f(foc,4)}</span> &nbsp;# cuaderno: 0.0061`];
+  const sp=stepper(host,6,s=>{
+    cells.forEach((r,i)=>{r[0].innerHTML=LG[i].map((v,c)=>c===TG[i]?`<b>${v}</b>`:v).join(', ');
+      r[1].innerHTML=s>=1?PR[i].map((p,c)=>`<div style="display:flex;gap:6px;align-items:center;font-size:12.5px"><span style="width:44px">${f(p,3)}</span><span class="prob" style="width:${p*80}px;${c===TG[i]?'':'background:var(--axis)'}"></span></div>`).join(''):'';
+      r[2].textContent=s>=2?f(PC[i],4):'';r[3].textContent=s>=3?f(CE[i],4):'';
+      r.forEach((td,k)=>td.classList.toggle('hi',s>=1&&s<=3&&k===s))});
+    msg.innerHTML=M[s];calc.innerHTML=K[s]},{interval:2400});
+  sp.draw();
+})();
+
+/* ================= 6a: SGD, momentum y Adam en un valle (inventado) ================= */
+(function(){
+  const host=document.getElementById('w6a');
+  const A=.2,Cc=8,fv=p=>.5*(A*p[0]*p[0]+Cc*p[1]*p[1]),gr=p=>[A*p[0],Cc*p[1]];const S0=[-4.5,1.2],N=60;
+  const run=step=>{const ps=[S0.slice()];let p=S0.slice();const st={m:[0,0],v:[0,0],t:0};for(let i=0;i<N;i++){p=step(p,gr(p),st);ps.push(p)}return ps};
+  const OPT=[
+    {n:'SGD (lr 0.22)',c:C.red,ps:run((p,g)=>[p[0]-.22*g[0],p[1]-.22*g[1]])},
+    {n:'Momentum (lr 0.05, β 0.9)',c:C.blue,ps:run((p,g,s)=>{s.m=[.9*s.m[0]+g[0],.9*s.m[1]+g[1]];return [p[0]-.05*s.m[0],p[1]-.05*s.m[1]]})},
+    {n:'Adam (lr 0.25)',c:C.green,ps:run((p,g,s)=>{s.t++;s.m=s.m.map((m,k)=>.9*m+.1*g[k]);s.v=s.v.map((v,k)=>.999*v+.001*g[k]*g[k]);
+      return p.map((x,k)=>x-.25*(s.m[k]/(1-.9**s.t))/(Math.sqrt(s.v[k]/(1-.999**s.t))+1e-8))})}];
+  const P=new Plot(host,{x:[-5,5],y:[-2,2],gx:1,gy:1,label:'Tres optimizadores bajando un valle alargado'});
+  const g=clipTo(P);
+  [.05,.3,1,2.5,5,8].forEach(L=>P.poly(g,[...Array(73).keys()].map(i=>{const t=i/72*2*Math.PI;return [Math.sqrt(2*L/A)*Math.cos(t),Math.sqrt(2*L/Cc)*Math.sin(t)]}),{fill:'none',stroke:'var(--axis)','stroke-width':1,style:'stroke:var(--axis)'}));
+  P.dot(g,[0,0],5,ink);P.dot(g,S0,6,C.gray);
+  const lines=OPT.map(o=>E('polyline',{fill:'none',stroke:o.c,'stroke-width':2.2,'stroke-linejoin':'round'},g));
+  const dots=OPT.map(o=>P.dot(g,S0,6,o.c,{stroke:'#fff','stroke-width':1.5}));
+  H('div',{class:'legend'},host,OPT.map(o=>`<span><i class="sw" style="background:${o.c}"></i>${o.n}</span>`).join('')+'<span>● negro: el fondo</span>');
+  const bar=H('div',{class:'bar'},host);const [ik,ok]=slider(host,'paso',0,N,1,0);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  function draw(){const k=+ik.value;ok.textContent=k;
+    OPT.forEach((o,j)=>{lines[j].setAttribute('points',o.ps.slice(0,k+1).map(p=>P.P(p).join(',')).join(' '));P.setDot(dots[j],o.ps[k])});
+    calc.innerHTML=`paso ${k} · pérdida: `+OPT.map(o=>`<span style="color:${o.c};font-weight:600">${o.n.split(' ')[0]}</span> ${f(fv(o.ps[k]),4)}`).join(' · ')+(k===0?' (todas salen de 7.785)':'')}
+  player(bar,ik,draw,140);ik.oninput=draw;draw();
+  H('p',{class:'hint'},host,'Fíjate: SGD rebota de arriba abajo (la pared es empinada) y avanza despacio hacia la derecha (el suelo es casi plano). Momentum gana velocidad en la dirección constante. Adam avanza igual de rápido en las dos.');
+})();
+
+/* ================= 6b: schedulers ================= */
+(function(){
+  const host=document.getElementById('w6b');
+  const an=(s,e,p)=>e+(s-e)/2*(Math.cos(Math.PI*p)+1);const ini=.01/25,mn=ini/1e4;
+  const SC={'StepLR':i=>.01*.5**Math.floor(i/20),'CosineAnnealing':i=>.01*(1+Math.cos(Math.PI*i/100))/2,'OneCycleLR':i=>i<=29?an(ini,.01,i/29):an(.01,mn,(i-29)/70)};
+  const DES={'StepLR':'escalones: ×0.5 cada 20 épocas','CosineAnnealing':'baja suave como medio coseno hasta 0','OneCycleLR':'calienta subiendo el 30 % del tiempo y luego baja hasta casi 0'};
+  const bar=H('div',{class:'bar'},host);
+  const P=new Plot(host,{x:[0,100],y:[0,10.5],gx:20,gy:2,h:260,free:true,w:560,maxw:560,xl:'época →',yl:'lr (× 0.001)',label:'Tres schedulers de learning rate'});
+  const g=P.g();const pl={};
+  Object.keys(SC).forEach(k=>pl[k]=E('polyline',{points:[...Array(100).keys()].map(i=>P.P([i,SC[k](i)*1000]).join(',')).join(' '),fill:'none'},g));
+  const mk=P.dot(g,[0,0],6,C.red,{stroke:'#fff','stroke-width':1.5});
+  const [ie,oe]=slider(host,'época',0,99,1,0);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  let cur='CosineAnnealing';const btn={};Object.keys(SC).forEach(k=>{btn[k]=H('button',{},bar,k);btn[k].onclick=()=>{cur=k;draw()}});
+  function draw(){const i=+ie.value,lr=SC[cur](i);oe.textContent=i;
+    Object.keys(SC).forEach(k=>{const on=k===cur;btn[k].classList.toggle('on',on);pl[k].setAttribute('stroke',on?C.red:C.gray);pl[k].setAttribute('stroke-width',on?2.8:1.2);pl[k].setAttribute('opacity',on?1:.4);if(on)g.appendChild(pl[k])});
+    g.appendChild(mk);P.setDot(mk,[i,lr*1000]);
+    calc.innerHTML=`${cur}: ${DES[cur]} · época ${i}: lr = <span class="hy">${lr.toFixed(6)}</span>`+(cur==='CosineAnnealing'?`<br>el entrenamiento de MNIST (sección 9) usa coseno con 5 épocas y lr 0.001: ${[1,2,3,4,5].map(k=>(.001*(1+Math.cos(Math.PI*k/5))/2).toFixed(6)).join(', ')} &nbsp;# igual que el cuaderno`:'')}
+  ie.oninput=draw;draw();
+})();
+
+/* ================= 7a: dropout ================= */
+(function(){
+  const host=document.getElementById('w7a');
+  const bar=H('div',{class:'bar'},host);const bt=H('button',{class:'on'},bar,'Entrenamiento (train)'),be=H('button',{},bar,'Evaluación (eval)'),bs=H('button',{},bar,'Otro sorteo');
+  const svg=E('svg',{viewBox:'0 0 680 170',class:'plot',role:'img','aria-label':'Dropout sobre 10 neuronas'},host);
+  const [ip,op]=slider(host,'p',0,.9,.1,.5);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  let mode='train',mask=[1,1,1,1,0,0,1,0,1,1],nb=true;
+  const draw=()=>{const p=+ip.value;op.textContent=f(p,1);bt.classList.toggle('on',mode==='train');be.classList.toggle('on',mode==='eval');
+    svg.innerHTML='';const g=E('g',{},svg);txt(g,4,44,'x');txt(g,4,134,'salida');
+    const out=mask.map(m=>mode==='eval'?1:m?1/(1-p):0);
+    out.forEach((v,i)=>{const x=95+i*60,off=v===0;
+      E('line',{x1:x,y1:52,x2:x,y2:108,stroke:off?'var(--axis)':C.green,'stroke-width':2,'stroke-dasharray':off?'4 4':'',style:off?'stroke:var(--axis)':''},g);
+      E('circle',{cx:x,cy:38,r:16,fill:C.gray},g);txt(g,x,43,'1',{'text-anchor':'middle',style:'fill:#fff;font-size:14px'});
+      const c=E('circle',{cx:x,cy:124,r:18,fill:off?'none':C.green},g);if(off){c.style.stroke='var(--axis)';c.setAttribute('stroke-dasharray','3 3')}
+      txt(g,x,129,off?'0':f(v,2),{'text-anchor':'middle',style:`font-size:13px;${off?'':'fill:#fff'}`})});
+    const k=mask.reduce((a,b)=>a+b,0);
+    calc.innerHTML=mode==='eval'?'modo evaluación: no se apaga nada y no se escala → todo 1 &nbsp;# cuaderno: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]'
+      :`sobreviven ${k} de 10 · cada una vale 1/(1 − ${f(p,1)}) = <span class="hy">${f(1/(1-p),3)}</span> · media de la salida = ${f(mean(out),3)} (en promedio, 1)`+(nb?' &nbsp;# el sorteo del cuaderno: [2, 2, 2, 2, 0, 0, 2, 0, 2, 2]':' &nbsp;# sorteo nuevo, no es el del cuaderno')};
+  const redraw=()=>{const p=+ip.value;mask=mask.map(()=>Math.random()<p?0:1);nb=false;draw()};
+  bt.onclick=()=>{mode='train';draw()};be.onclick=()=>{mode='eval';draw()};bs.onclick=redraw;ip.oninput=redraw;draw();
+})();
+
+/* ================= 7b: recortar el gradiente ================= */
+(function(){
+  const host=document.getElementById('w7b');
+  const P=new Plot(host,{x:[-3,3],y:[-3,3],gx:1,w:420,maxw:420,label:'Recorte del gradiente por norma'});
+  const g=P.g();const c=E('circle',{cx:P.X(0),cy:P.Y(0),r:P.sx,fill:C.green,'fill-opacity':.08,stroke:C.green,'stroke-dasharray':'5 4'},g);
+  const lb=P.label(g,C.green,'tick');lb.set([.7,-.95],'max_norm = 1',0,0);
+  const a1=P.arrow(g,C.gray,3),a2=P.arrow(g,C.green,3.4);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  let v=[2,1.5];
+  function draw(){const n=Math.hypot(...v),k=n>1?1/n:1,w=v.map(x=>x*k);a1.set([0,0],v);a2.set([0,0],w);
+    calc.innerHTML=`gradiente = (${f(v[0],2)}, ${f(v[1],2)}) · ‖g‖ = √(${f(v[0],2)}² + ${f(v[1],2)}²) = <span class="hy">${f(n,3)}</span> → `+
+      (n>1?`pasa de 1: se multiplica por 1/${f(n,3)} = ${f(k,3)} → <span class="hg">(${f(w[0],3)}, ${f(w[1],3)})</span>, longitud 1, misma dirección`:'<span class="hg">no pasa de 1: no se toca</span>')}
+  draggable(P,p=>{v=[clamp(p[0],-3,3),clamp(p[1],-3,3)];draw()});draw();
+  H('p',{class:'hint'},host,'Arrastra en cualquier punto del gráfico para mover la punta del gradiente.');
+})();
+
+/* ================= 8: DataLoader ================= */
+(function(){
+  const host=document.getElementById('w8');
+  const bar=H('div',{class:'bar'},host);const bsh=H('button',{},bar,'Mezclar (shuffle=True)'),bno=H('button',{},bar,'Sin mezclar');
+  const lab=H('label',{style:'font-size:14px;display:inline-flex;gap:6px;align-items:center;margin-left:6px'},bar,'<input type="checkbox" checked> drop_last');const cb=lab.querySelector('input');
+  const svg=E('svg',{viewBox:'0 0 600 375',class:'plot',role:'img','aria-label':'1000 ejemplos repartidos en lotes'},host);
+  const sq=[...Array(1000).keys()].map(i=>E('rect',{x:(i%40)*15+1,y:(i/40|0)*15+1,width:13,height:13,rx:2},svg));
+  const [ib,ob]=slider(host,'batch_size',16,256,16,64);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  const PAL=[C.blue,C.orange,C.green,C.purple,C.pink,C.teal,C.amber,C.red];
+  let order=[...Array(1000).keys()];
+  function draw(){const bs=+ib.value,drop=cb.checked;ob.textContent=bs;const full=Math.floor(1000/bs),rem=1000-full*bs;
+    order.forEach((s,pos)=>{const b=Math.floor(pos/bs),gone=drop&&b>=full;sq[s].setAttribute('fill',gone?C.gray:PAL[b%8]);sq[s].setAttribute('opacity',gone?.2:.85)});
+    const n=rem===0||drop?full:full+1;
+    calc.innerHTML=`1000 / ${bs} = ${f(1000/bs,2)} → ${full} lotes llenos`+(rem===0?'':drop?` y se tiran los ${rem} que sobran (grises)`:` + 1 lote de ${rem}`)+` → <span class="hy">${n} lotes</span>`+
+      (bs===64&&drop?' &nbsp;# cuaderno: Train batches: 15':'')+(bs===128&&!drop?' &nbsp;# cuaderno: Val batches: 8':'')}
+  bsh.onclick=()=>{for(let i=999;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}draw()};
+  bno.onclick=()=>{order=[...Array(1000).keys()];draw()};ib.oninput=cb.onchange=draw;draw();
+  H('p',{class:'hint'},host,'Cada cuadrado es un ejemplo, en su sitio fijo; el color dice en qué lote cae. Sin mezclar, los lotes son franjas seguidas; al mezclar, cada lote coge ejemplos de todas partes. La mezcla es al azar (no la del cuaderno).');
+})();
+
+/* ================= 9a: las cinco líneas ================= */
+(function(){
+  const host=document.getElementById('w9a');const msg=H('div',{class:'msg'},host);
+  const row=H('div',{class:'cols'},host);
+  const code=H('div',{class:'codel'},row);
+  const CL=['optimizer.zero_grad()        # 1 borrar','y_pred = model(X)            # 2 predecir','loss = criterion(y_pred, y)  # 3 medir','loss.backward()              # 4 gradientes','optimizer.step()             # 5 paso'].map(s=>H('div',{},code,s));
+  const wrap=H('div',{class:'scroll'},row);const t=H('table',{class:'st'},wrap);
+  const NM=['w','b','w.grad','b.grad','y_pred','loss'];const TD=NM.map(n=>{const tr=H('tr',{},t);H('th',{},tr,n);return H('td',{},tr,'')});
+  const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  const S=[];let st={w:1,b:0,gw:null,gb:null,pr:null,L:null};S.push({st:{...st},line:-1,ch:[],m:'Empezamos con la recta de la sección 2: w = 1, b = 0. Aún no hay gradientes (None).',c:'X = [1, 2, 3, 4] · y = [2, 4, 6, 8] · optimizer = SGD(lr=0.1)'});
+  for(let it=1;it<=2;it++){const V=`Vuelta ${it}. `;
+    st={...st,gw:null,gb:null};S.push({st:{...st},line:0,ch:[2,3],m:V+'<b>Borrar</b>: los gradientes de la vuelta anterior se tiran (PyTorch los deja en None).',c:'w.grad = None · b.grad = None'});
+    st={...st,pr:PTS.map(x=>st.w*x+st.b)};S.push({st:{...st},line:1,ch:[4],m:V+'<b>Predecir</b>: el modelo (aquí, la recta) calcula y_pred.',c:`y_pred = ${f(st.w)}·x + ${f(st.b)} = ${fl(st.pr)}`});
+    st={...st,L:lossAt(st.w,st.b)};S.push({st:{...st},line:2,ch:[5],m:V+'<b>Medir</b>: MSE entre y_pred e y.',c:`errores = ${fl(st.pr.map((p,i)=>p-YT[i]))} → loss = media de los cuadrados = <span class="hy">${f(st.L)}</span>`});
+    const [gw,gb]=gradAt(st.w,st.b);st={...st,gw,gb};S.push({st:{...st},line:3,ch:[2,3],m:V+'<b>Gradientes</b>: backward rellena w.grad y b.grad.',c:`w.grad = <span class="hy">${f(gw)}</span> · b.grad = <span class="hy">${f(gb)}</span>`});
+    const w0=st.w,b0=st.b;st={...st,w:w0-.1*gw,b:b0-.1*gb};S.push({st:{...st},line:4,ch:[0,1],m:V+'<b>Paso</b>: el optimizador resta lr · gradiente a cada parámetro.',c:`w = ${f(w0)} − 0.1·(${f(gw)}) = <span class="hg">${f(st.w)}</span> · b = ${f(b0)} − 0.1·(${f(gb)}) = <span class="hg">${f(st.b)}</span>`})}
+  const show=v=>v===null?'None':Array.isArray(v)?fl(v):f(v);
+  const sp=stepper(host,S.length,s=>{const k=S[s];CL.forEach((e,i)=>e.classList.toggle('cur',i===k.line));
+    const vals=[k.st.w,k.st.b,k.st.gw,k.st.gb,k.st.pr,k.st.L];TD.forEach((td,i)=>{td.textContent=show(vals[i]);td.classList.toggle('hi',k.ch.includes(i))});
+    msg.innerHTML=k.m;calc.innerHTML=k.c},{interval:1900});
+  sp.draw();
+})();
+
+/* ================= 9b: curvas reales de MNIST ================= */
+(function(){
+  const host=document.getElementById('w9b');
+  const D={tl:[.2369,.0911,.0644,.0482,.0369],ta:[92.85,97.27,98.09,98.53,98.93],vl:[.0548,.0405,.0346,.0274,.0259],va:[98.24,98.76,98.96,99.18,99.20],lr:[.000905,.000655,.000345,.000095,0]};
+  const bar=H('div',{class:'bar'},host);const b1=H('button',{class:'on'},bar,'Pérdida'),b2=H('button',{},bar,'Exactitud (%)');
+  const box=H('div',{},host);
+  H('div',{class:'legend'},host,`<span><i class="sw" style="background:${C.blue}"></i>entrenamiento</span><span><i class="sw" style="background:${C.red}"></i>validación</span>`);
+  const [ie,oe]=slider(host,'época',1,5,1,5);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  let kind='loss';
+  function draw(){const e=+ie.value;oe.textContent=e;box.innerHTML='';b1.classList.toggle('on',kind==='loss');b2.classList.toggle('on',kind==='acc');
+    const L=kind==='loss';const P=new Plot(box,{x:[.6,5.4],y:L?[0,.25]:[92,100],gx:1,gy:L?.05:2,h:260,free:true,w:560,maxw:560,xl:'época →',label:'Curvas de entrenamiento de MNIST'});
+    const g=P.g();[[L?D.tl:D.ta,C.blue],[L?D.vl:D.va,C.red]].forEach(([a,c])=>{E('polyline',{points:a.map((v,i)=>P.P([i+1,v]).join(',')).join(' '),fill:'none',stroke:c,'stroke-width':2.4},g);
+      a.forEach((v,i)=>P.dot(g,[i+1,v],i+1===e?7:4,c,{stroke:'#fff','stroke-width':1.2}))});
+    P.line(g,[e,P.y0],[e,P.y1],{stroke:'#8a877f','stroke-dasharray':'3 4'});
+    const i=e-1;calc.innerHTML=`Epoch ${e}/5 · Train Loss ${D.tl[i].toFixed(4)}, Acc ${D.ta[i].toFixed(2)} % · Val Loss ${D.vl[i].toFixed(4)}, Acc <span class="hy">${D.va[i].toFixed(2)} %</span> · LR ${D.lr[i].toFixed(6)}`+(e===5?'<br>mejor validación 99.20 % · examen con el mejor modelo: pérdida 0.0248, exactitud <span class="hg">99.19 %</span>':'')}
+  b1.onclick=()=>{kind='loss';draw()};b2.onclick=()=>{kind='acc';draw()};ie.oninput=draw;draw();
+})();
+
+/* ================= 10: guardar y cargar ================= */
+(function(){
+  const host=document.getElementById('w10');const msg=H('div',{class:'msg'},host);
+  const area=H('div',{},host);const calc=H('div',{class:'calc',style:'white-space:normal'},host);
+  const SD='features.0.weight (32, 1, 3, 3)<br>features.0.bias (32)<br>features.4.weight (64, 32, 3, 3)<br>classifier.1.weight (128, 3136)<br>…';
+  const S=[
+    {m:'El modelo entrenado vive en la memoria: si cierras Python, se pierde.',on:[0],hi:0,b:['421,834 números aprendidos','','',''],c:'model = ConvNet() entrenado: examen 99.19 %'},
+    {m:'<code>torch.save(model.state_dict(), …)</code>: se escribe en un archivo el diccionario <b>nombre → tensor</b>.',on:[0,1],hi:1,b:['421,834 números aprendidos',SD,'',''],c:"torch.save(model.state_dict(), 'model_weights.pt')"},
+    {m:'Otro día: se crea la <b>misma arquitectura</b>. Sus pesos salen al azar: no sabe nada.',on:[1,2],hi:2,b:['',SD,'pesos al azar: acierta por casualidad (1 de cada 10)',''],c:'model_new = ConvNet()'},
+    {m:'<code>load_state_dict</code>: se copian los números del archivo, capa por capa (por eso la arquitectura tiene que ser idéntica).',on:[1,2],hi:2,b:['',SD,'<span class="hg">pesos copiados del archivo</span>',''],c:"model_new.load_state_dict(torch.load('model_weights.pt'))"},
+    {m:'<code>eval()</code> y a predecir: logits → softmax → la clase con más probabilidad.',on:[2,3],hi:3,b:['','','<span class="hg">pesos copiados del archivo</span>','foto nº 0 del examen → <b>7</b><br>confianza 100.00 %<br>real: 7'],c:'predicción 7, confianza 100.00 % · real 7 &nbsp;# cuaderno'},
+    {m:'Para <b>seguir entrenando</b>, un checkpoint guarda también el optimizador, el scheduler y el historial.',on:[1],hi:1,b:['','epoch: 5<br>model_state_dict<br>optimizer_state_dict<br>scheduler_state_dict<br>best_val_acc, history, config','',''],c:'checkpoint cargado: continuar desde época 5 &nbsp;# cuaderno',t1:'checkpoint.pt'}];
+  const T=['model (en memoria)','model_weights.pt','model_new','predicción'];
+  const bx=T.map(t=>{const d=H('div',{class:'box'},area);H('b',{},d,t);return [d,H('div',{style:'font-size:13px;font-family:var(--mono)'},d,''),d.firstChild]});
+  const sp=stepper(host,S.length,s=>{const k=S[s];bx.forEach(([d,c,h],i)=>{d.classList.toggle('off',!k.on.includes(i));d.classList.toggle('hi',k.hi===i);c.innerHTML=k.b[i];h.textContent=i===1&&k.t1?k.t1:T[i]});
+    msg.innerHTML=k.m;calc.innerHTML=k.c},{interval:2600});
+  sp.draw();
+})();
+</script>
+</body>
+</html>
